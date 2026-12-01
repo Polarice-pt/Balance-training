@@ -16,7 +16,7 @@
         #app-container { position: relative; width: 100vw; height: 100vh; background: #000; overflow: hidden; }
         video { display: none; }
         
-        /* Game Canvas (video background) is horizontally mirrored */
+        /* Game Canvas (video background) is horizontally mirrored and preserves full wide-angle FOV */
         #game-canvas { 
             position: absolute; 
             top: 0; 
@@ -105,6 +105,26 @@
         #btn-back { left: 20px; }
         #btn-pause { right: 20px; }
 
+        /* Language Switcher Button on Start Screen */
+        .lang-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 25;
+            padding: 10px 16px;
+            border-radius: 24px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 2px solid #38BDF8;
+            color: #F8FAFC;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            touch-action: manipulation;
+        }
+        .lang-btn:active { transform: scale(0.95); }
+
         /* HUD Overlay Bar */
         #hud { 
             position: absolute; 
@@ -167,7 +187,7 @@
             border-radius: 10px;
         }
 
-        /* Cognitive Load Instruction Banner (Very Hard Mode) */
+        /* Cognitive Load Instruction Banner (Game 2 Very Hard Mode) */
         #cognitive-banner {
             position: absolute;
             top: 80px;
@@ -241,34 +261,35 @@
 
     <!-- In-Game Status HUD -->
     <div id="hud" class="hidden">
-        <div class="hud-item">คะแนน: <span id="hud-score" class="hud-val">0</span></div>
-        <div class="hud-item">ผิดพลาด: <span id="hud-errors" class="hud-val" style="color: #EF4444;">0</span></div>
-        <div class="hud-item">เวลา: <span id="hud-timer" class="hud-val">05:00</span></div>
+        <div class="hud-item"><span id="lbl-hud-score">คะแนน:</span> <span id="hud-score" class="hud-val">0</span></div>
+        <div class="hud-item"><span id="lbl-hud-errors">ผิดพลาด:</span> <span id="hud-errors" class="hud-val" style="color: #EF4444;">0</span></div>
+        <div class="hud-item"><span id="lbl-hud-timer">เวลา:</span> <span id="hud-timer" class="hud-val">05:00</span></div>
     </div>
 
     <!-- Game 1 Target Silhouette Cards -->
     <div id="pose-cards-wrapper" class="hidden">
         <div class="pose-card" id="current-pose-card">
-            <div class="pose-card-label">ท่าทางปัจจุบัน</div>
+            <div class="pose-card-label" id="lbl-current-pose">ท่าทางปัจจุบัน</div>
             <canvas id="current-pose-canvas" width="130" height="160"></canvas>
         </div>
         <div class="pose-card next-card hidden" id="next-pose-card">
-            <div class="pose-card-label">ท่าถัดไป (3 วิ)</div>
+            <div class="pose-card-label" id="lbl-next-pose">ท่าถัดไป (3 วิ)</div>
             <canvas id="next-pose-canvas" width="130" height="160"></canvas>
         </div>
     </div>
 
-    <!-- Cognitive Load Prompt Banner -->
-    <div id="cognitive-banner" class="hidden">แตะ/รับ เฉพาะสีเหลืองเท่านั้น!</div>
+    <!-- Cognitive Load Prompt Banner (Game 2 Very Hard Mode) -->
+    <div id="cognitive-banner" class="hidden">แตะเฉพาะจุด "สีเหลือง" เท่านั้น!</div>
 
     <!-- Screen 1: Exercise Selection -->
     <div id="screen-game-select" class="screen">
-        <h1>ฝึกการทรงตัวด้วย AR</h1>
-        <p>กรุณาเลือกรูปแบบการฝึกปฏิบัติ</p>
+        <button id="btn-lang" class="lang-btn" onclick="toggleLanguage()">TH / EN</button>
+        <h1 id="lbl-main-title">ฝึกการทรงตัวด้วย AR</h1>
+        <p id="lbl-main-subtitle">กรุณาเลือกรูปแบบการฝึกปฏิบัติ</p>
         <div class="btn-container">
-            <button class="btn" onclick="selectGame('steady')">1. เลียนแบบท่าทาง<br><small style="font-size:0.85rem; font-weight:normal;">(Steady-State Balance)</small></button>
-            <button class="btn" onclick="selectGame('proactive')">2. เอื้อมมือแตะจุด<br><small style="font-size:0.85rem; font-weight:normal;">(Proactive Balance)</small></button>
-            <button class="btn" onclick="selectGame('reactive')">3. เก็บของจากฟ้า<br><small style="font-size:0.85rem; font-weight:normal;">(Reactive Balance)</small></button>
+            <button class="btn" onclick="selectGame('steady')"><span id="lbl-game-1">1. เลียนแบบท่าทาง</span><br><small style="font-size:0.85rem; font-weight:normal;">(Steady-State Balance)</small></button>
+            <button class="btn" onclick="selectGame('proactive')"><span id="lbl-game-2">2. เอื้อมมือแตะจุด</span><br><small style="font-size:0.85rem; font-weight:normal;">(Proactive Balance)</small></button>
+            <button class="btn" onclick="selectGame('reactive')"><span id="lbl-game-3">3. เก็บของจากฟ้า</span><br><small style="font-size:0.85rem; font-weight:normal;">(Reactive Balance)</small></button>
         </div>
     </div>
 
@@ -276,11 +297,11 @@
     <div id="screen-stage-select" class="screen hidden">
         <h2 id="stage-title">เลือกระดับความยาก</h2>
         <div class="btn-container">
-            <button class="btn btn-very-easy" onclick="selectStage('very_easy')">ง่ายมาก</button>
-            <button class="btn btn-easy" onclick="selectStage('easy')">ง่าย</button>
-            <button class="btn btn-normal" onclick="selectStage('normal')">ปานกลาง</button>
-            <button class="btn btn-hard" onclick="selectStage('hard')">ยาก</button>
-            <button class="btn btn-very-hard" onclick="selectStage('very_hard')">ยากมาก</button>
+            <button class="btn btn-very-easy" id="btn-stage-very-easy" onclick="selectStage('very_easy')">ง่ายมาก</button>
+            <button class="btn btn-easy" id="btn-stage-easy" onclick="selectStage('easy')">ง่าย</button>
+            <button class="btn btn-normal" id="btn-stage-normal" onclick="selectStage('normal')">ปานกลาง</button>
+            <button class="btn btn-hard" id="btn-stage-hard" onclick="selectStage('hard')">ยาก</button>
+            <button class="btn btn-very-hard" id="btn-stage-very-hard" onclick="selectStage('very_hard')">ยากมาก</button>
         </div>
     </div>
 
@@ -294,40 +315,42 @@
 
     <!-- Screen 4: Pause Menu -->
     <div id="screen-pause" class="screen hidden">
-        <h2>หยุดเกมชั่วคราว</h2>
+        <h2 id="lbl-pause-title">หยุดเกมชั่วคราว</h2>
         <div class="btn-container" style="margin-top: 20px;">
-            <button class="btn" onclick="resumeGame()">เล่นต่อ</button>
-            <button class="btn btn-hard" onclick="exitToMain()">ออกจากเกม</button>
+            <button class="btn" id="btn-resume" onclick="resumeGame()">เล่นต่อ</button>
+            <button class="btn btn-hard" id="btn-exit" onclick="exitToMain()">ออกจากเกม</button>
         </div>
     </div>
 
     <!-- Screen 5: Results Screen -->
     <div id="screen-result" class="screen hidden">
-        <h2>สรุปผลการฝึกปฏิบัติ</h2>
+        <h2 id="lbl-result-title">สรุปผลการฝึกปฏิบัติ</h2>
         <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 24px; border-radius: 20px; margin: 20px 0; width: 100%; max-width: 340px;">
-            <p style="margin-bottom: 12px; font-size: 1.2rem;">คะแนนร้อยละ (Percentage Score): <strong id="res-percent" style="color:#10B981; font-size: 2.2rem; display: block; margin-top: 4px;">0%</strong></p>
+            <p style="margin-bottom: 12px; font-size: 1.2rem;"><span id="lbl-res-percent">คะแนนร้อยละ (Percentage Score):</span> <strong id="res-percent" style="color:#10B981; font-size: 2.2rem; display: block; margin-top: 4px;">0%</strong></p>
             <p id="res-detail" style="margin-bottom: 12px; font-size: 1rem; color: #D1D5DB;">0 / 300</p>
-            <p style="margin-bottom: 0; font-size: 1.2rem;">จำนวนข้อผิดพลาด: <strong id="res-errors" style="color:#EF4444; font-size: 1.8rem; display: block; margin-top: 4px;">0</strong></p>
+            <p style="margin-bottom: 0; font-size: 1.2rem;"><span id="lbl-res-errors">จำนวนข้อผิดพลาด:</span> <strong id="res-errors" style="color:#EF4444; font-size: 1.8rem; display: block; margin-top: 4px;">0</strong></p>
         </div>
-        <button class="btn" onclick="exitToMain()">กลับหน้าหลัก</button>
+        <button class="btn" id="btn-home" onclick="exitToMain()">กลับหน้าหลัก</button>
     </div>
 
     <!-- Orientation Alert Overlay -->
     <div id="orientation-warning" class="hidden">
-        <h2>กรุณาเปลี่ยนทิศทางการวางสมาร์ทโฟน</h2>
+        <h2 id="lbl-orient-title">กรุณาเปลี่ยนทิศทางการวางสมาร์ทโฟน</h2>
         <p id="orientation-msg">โปรดหมุนอุปกรณ์ให้อยู่ใน "แนวตั้ง" (Portrait) สำหรับการฝึกนี้</p>
     </div>
 
     <!-- Camera Error Modal -->
     <div id="camera-error-modal" class="hidden">
-        <h2>ไม่สามารถเข้าถึงกล้องได้</h2>
+        <h2 id="lbl-cam-err-title">ไม่สามารถเข้าถึงกล้องได้</h2>
         <p id="camera-error-msg">กรุณาอนุญาตให้เว็บไซต์ใช้งานกล้องถ่ายรูปในเบราว์เซอร์ของคุณ</p>
-        <button class="btn btn-easy" style="width: 200px; margin-top: 10px;" onclick="initCamera()">ลองใหม่อีกครั้ง</button>
+        <button class="btn btn-easy" id="btn-cam-retry" style="width: 200px; margin-top: 10px;" onclick="initCamera()">ลองใหม่อีกครั้ง</button>
     </div>
 </div>
 
 <script>
+    // --- APPLICATION STATE & CLINICAL CONFIGURATION ---
     const STATE = {
+        lang: 'th',         // 'th' (default) or 'en'
         currentGame: null,  // 'steady', 'proactive', 'reactive'
         currentStage: null, // 'very_easy', 'easy', 'normal', 'hard', 'very_hard'
         isPaused: false,
@@ -335,11 +358,11 @@
         score: 0,
         totalOpportunities: 0,
         errors: 0,
-        timeRemaining: 300, // 5 minutes in seconds
+        timeRemaining: 300, // 5 minutes (300 seconds)
         timerInterval: null,
         lastFrameTime: 0,
         poseLandmarks: null,
-        
+
         // Game 1 State
         steady: {
             shuffleBag: [],
@@ -349,18 +372,21 @@
             targetDuration: 10,
             validSeconds: 0,
             breakDuration: 0,
-            errorLoggedForBreak: false,
-            distortion10: 'blur',
-            distortion20: 'twirl'
+            breakErrorCounted: false,
+            activeDistortion: null, // { type: 'blur'|'wave'|'twirl', endTime: number }
+            triggered10s: false,
+            triggered20s: false
         },
+
         // Game 2 State
         proactive: {
-            targets: [], // Array of { normX, normY, type: 'yellow'|'red'|'green', createdAt }
+            targets: [], // Array of { normX, normY, color: 'yellow'|'red'|'green', createdAt }
             initialAnkles: null,
             lifeSpan: 5,
             reachDistFactor: 1.0,
-            cooldownTimer: 0 // 1-second gap between waves in Very Hard mode
+            cooldownTimer: 0 // 1.0-second recovery gap between waves in Very Hard mode
         },
+
         // Game 3 State
         reactive: {
             items: [], // Array of { normX, normY, type: 'yellow'|'red', speedNormPerSec }
@@ -369,33 +395,196 @@
         }
     };
 
+    const I18N = {
+        th: {
+            langBtn: 'TH / EN',
+            mainTitle: 'ฝึกการทรงตัวด้วย AR',
+            mainSubtitle: 'กรุณาเลือกรูปแบบการฝึกปฏิบัติ',
+            game1: '1. เลียนแบบท่าทาง',
+            game2: '2. เอื้อมมือแตะจุด',
+            game3: '3. เก็บของจากฟ้า',
+            stageTitle: 'เลือกระดับความยาก',
+            veryEasy: 'ง่ายมาก',
+            easy: 'ง่าย',
+            normal: 'ปานกลาง',
+            hard: 'ยาก',
+            veryHard: 'ยากมาก',
+            startBtn: 'เริ่ม',
+            goText: 'เริ่ม!',
+            pauseTitle: 'หยุดเกมชั่วคราว',
+            resumeBtn: 'เล่นต่อ',
+            exitBtn: 'ออกจากเกม',
+            resultTitle: 'สรุปผลการฝึกปฏิบัติ',
+            resPercentLabel: 'คะแนนร้อยละ (Percentage Score):',
+            resErrorsLabel: 'จำนวนข้อผิดพลาด:',
+            homeBtn: 'กลับหน้าหลัก',
+            hudScore: 'คะแนน:',
+            hudErrors: 'ผิดพลาด:',
+            hudTimer: 'เวลา:',
+            currentPose: 'ท่าทางปัจจุบัน',
+            nextPose: 'ท่าถัดไป (3 วิ)',
+            cogBanner: 'แตะเฉพาะจุด "สีเหลือง" เท่านั้น!',
+            orientTitle: 'กรุณาเปลี่ยนทิศทางการวางสมาร์ทโฟน',
+            orientMsg: 'โปรดหมุนอุปกรณ์ให้อยู่ใน "แนวตั้ง" (Portrait) สำหรับการฝึกนี้',
+            camErrTitle: 'ไม่สามารถเข้าถึงกล้องได้',
+            camErrMsg: 'กรุณาอนุญาตให้เว็บไซต์ใช้งานกล้องถ่ายรูปในเบราว์เซอร์ของคุณ',
+            camRetry: 'ลองใหม่อีกครั้ง',
+            poseValid: (name) => `ท่าทางถูกต้อง! (${name})`,
+            poseSetup: (name) => `จัดท่าทาง: ${name}`,
+            poseAdjust: 'กรุณาปรับท่าให้ตรงตามภาพ!',
+            detailSteady: (v) => `เวลาทรงตัวที่ถูกต้อง: ${v} / 300 วินาที`,
+            detailProactive: (s, t) => `แตะสำเร็จ: ${s} / ${t} เป้าหมาย`,
+            detailReactive: (s, t) => `รับสำเร็จ: ${s} / ${t} ชิ้น`,
+            titles: { steady: 'เลียนแบบท่าทาง', proactive: 'เอื้อมมือแตะจุด', reactive: 'เก็บของจากฟ้า' },
+            instr: {
+                steady: 'เลียนแบบท่าทางตามภาพเงาและทรงตัวให้นิ่งจนครบเวลาที่กำหนด',
+                proactiveStd: 'เอื้อมมือแตะจุดเป้าหมายตามแนวโค้งความยาวแขน โดยไม่ขยับเท้าออกจากตำแหน่งเดิม',
+                proactiveHard: 'เอื้อมมือแตะเฉพาะจุด "สีเหลือง" เท่านั้น (ห้ามแตะสีแดงหรือสีเขียว) โดยไม่ขยับเท้า',
+                reactiveStd: 'ก้าวเท้าซ้าย-ขวาเพื่อใช้แถบรับเหนือศีรษะรับวัตถุที่ตกลงมาจากด้านบน',
+                reactiveHard: 'เลื่อนตัวรับเฉพาะวัตถุ "สีเหลือง" ด้วยแถบรับเหนือศีรษะ (หลบวัตถุสีแดง)'
+            }
+        },
+        en: {
+            langBtn: 'EN / TH',
+            mainTitle: 'AR Balance Training',
+            mainSubtitle: 'Please select an exercise domain',
+            game1: '1. Posture Imitation',
+            game2: '2. Target Reaching',
+            game3: '3. Falling Object Catch',
+            stageTitle: 'Select Difficulty Level',
+            veryEasy: 'Very Easy',
+            easy: 'Easy',
+            normal: 'Normal',
+            hard: 'Hard',
+            veryHard: 'Very Hard',
+            startBtn: 'Start',
+            goText: 'GO!',
+            pauseTitle: 'Game Paused',
+            resumeBtn: 'Resume',
+            exitBtn: 'Exit Game',
+            resultTitle: 'Training Summary',
+            resPercentLabel: 'Percentage Score:',
+            resErrorsLabel: 'Total Errors:',
+            homeBtn: 'Main Menu',
+            hudScore: 'Score:',
+            hudErrors: 'Errors:',
+            hudTimer: 'Time:',
+            currentPose: 'Current Pose',
+            nextPose: 'Next (3s)',
+            cogBanner: 'Touch ONLY "Yellow" targets!',
+            orientTitle: 'Please Rotate Smartphone',
+            orientMsg: 'Please hold your device in "Portrait" orientation for this exercise.',
+            camErrTitle: 'Camera Access Denied',
+            camErrMsg: 'Please allow camera access in your browser settings to continue.',
+            camRetry: 'Try Again',
+            poseValid: (name) => `Good Posture! (${name})`,
+            poseSetup: (name) => `Get Ready: ${name}`,
+            poseAdjust: 'Adjust posture to match silhouette!',
+            detailSteady: (v) => `Valid Hold Time: ${v} / 300 seconds`,
+            detailProactive: (s, t) => `Targets Reached: ${s} / ${t} targets`,
+            detailReactive: (s, t) => `Objects Caught: ${s} / ${t} items`,
+            titles: { steady: 'Posture Imitation', proactive: 'Target Reaching', reactive: 'Falling Object Catch' },
+            instr: {
+                steady: 'Replicate the posture silhouette and maintain your balance for the target duration.',
+                proactiveStd: 'Reach out to touch the targets along your arm-reach arc without moving your feet.',
+                proactiveHard: 'Touch ONLY "Yellow" targets (avoid Red and Green) without moving your feet.',
+                reactiveStd: 'Step left and right to catch falling objects with the overhead catcher bar.',
+                reactiveHard: 'Catch ONLY "Yellow" objects with the overhead bar (avoid Red hazards).'
+            }
+        }
+    };
+
+    function toggleLanguage() {
+        STATE.lang = STATE.lang === 'th' ? 'en' : 'th';
+        applyLanguage();
+    }
+
+    function applyLanguage() {
+        const t = I18N[STATE.lang];
+        document.documentElement.lang = STATE.lang;
+        document.getElementById('btn-lang').innerText = t.langBtn;
+        document.getElementById('lbl-main-title').innerText = t.mainTitle;
+        document.getElementById('lbl-main-subtitle').innerText = t.mainSubtitle;
+        document.getElementById('lbl-game-1').innerText = t.game1;
+        document.getElementById('lbl-game-2').innerText = t.game2;
+        document.getElementById('lbl-game-3').innerText = t.game3;
+        document.getElementById('stage-title').innerText = t.stageTitle;
+        document.getElementById('btn-stage-very-easy').innerText = t.veryEasy;
+        document.getElementById('btn-stage-easy').innerText = t.easy;
+        document.getElementById('btn-stage-normal').innerText = t.normal;
+        document.getElementById('btn-stage-hard').innerText = t.hard;
+        document.getElementById('btn-stage-very-hard').innerText = t.veryHard;
+        document.getElementById('btn-start-countdown').innerText = t.startBtn;
+        document.getElementById('lbl-pause-title').innerText = t.pauseTitle;
+        document.getElementById('btn-resume').innerText = t.resumeBtn;
+        document.getElementById('btn-exit').innerText = t.exitBtn;
+        document.getElementById('lbl-result-title').innerText = t.resultTitle;
+        document.getElementById('lbl-res-percent').innerText = t.resPercentLabel;
+        document.getElementById('lbl-res-errors').innerText = t.resErrorsLabel;
+        document.getElementById('btn-home').innerText = t.homeBtn;
+        document.getElementById('lbl-hud-score').innerText = t.hudScore;
+        document.getElementById('lbl-hud-errors').innerText = t.hudErrors;
+        document.getElementById('lbl-hud-timer').innerText = t.hudTimer;
+        document.getElementById('lbl-current-pose').innerText = t.currentPose;
+        document.getElementById('lbl-next-pose').innerText = t.nextPose;
+        document.getElementById('cognitive-banner').innerText = t.cogBanner;
+        document.getElementById('lbl-orient-title').innerText = t.orientTitle;
+        document.getElementById('orientation-msg').innerText = t.orientMsg;
+        document.getElementById('lbl-cam-err-title').innerText = t.camErrTitle;
+        document.getElementById('camera-error-msg').innerText = t.camErrMsg;
+        document.getElementById('btn-cam-retry').innerText = t.camRetry;
+
+        if (STATE.currentGame && STATE.currentStage) {
+            updateStartScreenText();
+        }
+    }
+
+    function updateStartScreenText() {
+        const t = I18N[STATE.lang];
+        document.getElementById('start-game-name').innerText = t.titles[STATE.currentGame];
+        let instrText = t.instr.steady;
+        if (STATE.currentGame === 'proactive') {
+            instrText = STATE.currentStage === 'very_hard' ? t.instr.proactiveHard : t.instr.proactiveStd;
+        } else if (STATE.currentGame === 'reactive') {
+            instrText = STATE.currentStage === 'very_hard' ? t.instr.reactiveHard : t.instr.reactiveStd;
+        }
+        document.getElementById('start-instructions').innerText = instrText;
+    }
+
     // --- WEB AUDIO API SYNTHESIZER (RACING COUNTDOWN & ALERT CUES) ---
     let audioCtx = null;
 
     function unlockAudio() {
         if (!audioCtx) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) audioCtx = new AudioContext();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume();
         }
     }
 
-    function playTone(freq, durationSec, type = 'sine', startTimeOffset = 0, gainVal = 0.25) {
+    function playTone(freq, durationSec, type = 'sine', volume = 0.25, delaySec = 0) {
         if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTimeOffset);
+        try {
+            const startTime = audioCtx.currentTime + delaySec;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
 
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + startTimeOffset);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTimeOffset + durationSec);
+            gain.gain.setValueAtTime(volume, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
 
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + startTimeOffset);
-        osc.stop(audioCtx.currentTime + startTimeOffset + durationSec);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + durationSec);
+        } catch (e) {
+            // Ignore audio errors if blocked by OS policy
+        }
     }
 
     function playSoundCue(cueType) {
@@ -403,40 +592,30 @@
         if (!audioCtx) return;
 
         if (cueType === 'countdown_tick') {
-            // Racing-like crisp low beep for 3, 2, 1
-            playTone(440, 0.16, 'triangle', 0, 0.3);
+            // Racing-style starting light beep (3, 2, 1)
+            playTone(440, 0.18, 'triangle', 0.3, 0);
         } else if (cueType === 'countdown_go') {
-            // Higher-pitched sustained racing start signal for "เริ่ม!"
-            playTone(880, 0.42, 'triangle', 0, 0.35);
+            // High-pitched sustained racing GO tone
+            playTone(880, 0.45, 'triangle', 0.35, 0);
         } else if (cueType === 'error') {
-            // Alert double low buzz when an error occurs
-            playTone(220, 0.14, 'sawtooth', 0, 0.22);
-            playTone(175, 0.20, 'sawtooth', 0.15, 0.22);
+            // Double low alert tone when an error occurs
+            playTone(230, 0.14, 'sawtooth', 0.22, 0);
+            playTone(175, 0.22, 'sawtooth', 0.22, 0.15);
         } else if (cueType === 'finish') {
-            // Ascending 3-note chime when 5-minute training finishes
-            playTone(523.25, 0.20, 'triangle', 0, 0.28);
-            playTone(659.25, 0.20, 'triangle', 0.22, 0.28);
-            playTone(783.99, 0.45, 'triangle', 0.44, 0.32);
+            // Ascending 3-note chime on training completion
+            playTone(523.25, 0.18, 'sine', 0.28, 0);
+            playTone(659.25, 0.18, 'sine', 0.28, 0.18);
+            playTone(783.99, 0.40, 'sine', 0.32, 0.36);
         }
-    }
-
-    // Render parameters to maintain natural aspect ratio without stretching
-    let renderParams = { drawW: 0, drawH: 0, offsetX: 0, offsetY: 0 };
-
-    function normToScreen(normX, normY) {
-        return {
-            x: renderParams.offsetX + (1 - normX) * renderParams.drawW,
-            y: renderParams.offsetY + normY * renderParams.drawH
-        };
     }
 
     const GAME_CONFIG = {
         steady: {
-            very_easy: { duration: 10, visualCues: true, sensoryConflict: false },
-            easy:      { duration: 10, visualCues: false, sensoryConflict: false },
-            normal:    { duration: 20, visualCues: false, sensoryConflict: false },
-            hard:      { duration: 30, visualCues: false, sensoryConflict: false },
-            very_hard: { duration: 30, visualCues: false, sensoryConflict: true }
+            very_easy: { duration: 10, visualCue: true, sensoryConflict: false },
+            easy:      { duration: 10, visualCue: false, sensoryConflict: false },
+            normal:    { duration: 20, visualCue: false, sensoryConflict: false },
+            hard:      { duration: 30, visualCue: false, sensoryConflict: false },
+            very_hard: { duration: 30, visualCue: false, sensoryConflict: true }
         },
         proactive: {
             very_easy: { reach: 1.00, span: 5, visualCue: true, cognitiveLoad: false },
@@ -456,28 +635,28 @@
 
     // All 20 Clinical Poses for Game 1 (Steady-State Balance)
     const POSE_LIST = [
-        { id: 1, stance: 'double', arms: 'hips', th: 'ยืนขาคู่ มือเท้าสะเอว' },
-        { id: 2, stance: 'double', arms: 't_both', th: 'ยืนขาคู่ กางแขนสองข้าง' },
-        { id: 3, stance: 'double', arms: 't_right', th: 'ยืนขาคู่ กางแขนขวา' },
-        { id: 4, stance: 'double', arms: 't_left', th: 'ยืนขาคู่ กางแขนซ้าย' },
+        { id: 1, stance: 'double', arms: 'hips', th: 'ยืนขาคู่ มือเท้าสะเอว', en: 'Double-Leg + Hands on Hip' },
+        { id: 2, stance: 'double', arms: 't_both', th: 'ยืนขาคู่ กางแขนสองข้าง', en: 'Double-Leg + T-Pose' },
+        { id: 3, stance: 'double', arms: 't_right', th: 'ยืนขาคู่ กางแขนขวา', en: 'Double-Leg + Right T-Pose' },
+        { id: 4, stance: 'double', arms: 't_left', th: 'ยืนขาคู่ กางแขนซ้าย', en: 'Double-Leg + Left T-Pose' },
 
-        { id: 5, stance: 'tandem_r', arms: 'hips', th: 'ยืนต่อเท้า (ขวาหน้า) มือเท้าสะเอว' },
-        { id: 6, stance: 'tandem_l', arms: 'hips', th: 'ยืนต่อเท้า (ซ้ายหน้า) มือเท้าสะเอว' },
-        { id: 7, stance: 'tandem_r', arms: 't_both', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนสองข้าง' },
-        { id: 8, stance: 'tandem_l', arms: 't_both', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนสองข้าง' },
-        { id: 9, stance: 'tandem_r', arms: 't_right', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนขวา' },
-        { id: 10, stance: 'tandem_l', arms: 't_right', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนขวา' },
-        { id: 11, stance: 'tandem_r', arms: 't_left', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนซ้าย' },
-        { id: 12, stance: 'tandem_l', arms: 't_left', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนซ้าย' },
+        { id: 5, stance: 'tandem_r', arms: 'hips', th: 'ยืนต่อเท้า (ขวาหน้า) มือเท้าสะเอว', en: 'Tandem (Right Front) + Hips' },
+        { id: 6, stance: 'tandem_l', arms: 'hips', th: 'ยืนต่อเท้า (ซ้ายหน้า) มือเท้าสะเอว', en: 'Tandem (Left Front) + Hips' },
+        { id: 7, stance: 'tandem_r', arms: 't_both', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนสองข้าง', en: 'Tandem (Right Front) + T-Pose' },
+        { id: 8, stance: 'tandem_l', arms: 't_both', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนสองข้าง', en: 'Tandem (Left Front) + T-Pose' },
+        { id: 9, stance: 'tandem_r', arms: 't_right', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนขวา', en: 'Tandem (Right Front) + Right T-Pose' },
+        { id: 10, stance: 'tandem_l', arms: 't_right', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนขวา', en: 'Tandem (Left Front) + Right T-Pose' },
+        { id: 11, stance: 'tandem_r', arms: 't_left', th: 'ยืนต่อเท้า (ขวาหน้า) กางแขนซ้าย', en: 'Tandem (Right Front) + Left T-Pose' },
+        { id: 12, stance: 'tandem_l', arms: 't_left', th: 'ยืนต่อเท้า (ซ้ายหน้า) กางแขนซ้าย', en: 'Tandem (Left Front) + Left T-Pose' },
 
-        { id: 13, stance: 'single_r', arms: 'hips', th: 'ยืนขาเดียว (ขาขวา) มือเท้าสะเอว' },
-        { id: 14, stance: 'single_l', arms: 'hips', th: 'ยืนขาเดียว (ขาซ้าย) มือเท้าสะเอว' },
-        { id: 15, stance: 'single_r', arms: 't_both', th: 'ยืนขาเดียว (ขาขวา) กางแขนสองข้าง' },
-        { id: 16, stance: 'single_l', arms: 't_both', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนสองข้าง' },
-        { id: 17, stance: 'single_r', arms: 't_right', th: 'ยืนขาเดียว (ขาขวา) กางแขนขวา' },
-        { id: 18, stance: 'single_l', arms: 't_right', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนขวา' },
-        { id: 19, stance: 'single_r', arms: 't_left', th: 'ยืนขาเดียว (ขาขวา) กางแขนซ้าย' },
-        { id: 20, stance: 'single_l', arms: 't_left', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนซ้าย' }
+        { id: 13, stance: 'single_r', arms: 'hips', th: 'ยืนขาเดียว (ขาขวา) มือเท้าสะเอว', en: 'Single-Leg (Right) + Hips' },
+        { id: 14, stance: 'single_l', arms: 'hips', th: 'ยืนขาเดียว (ขาซ้าย) มือเท้าสะเอว', en: 'Single-Leg (Left) + Hips' },
+        { id: 15, stance: 'single_r', arms: 't_both', th: 'ยืนขาเดียว (ขาขวา) กางแขนสองข้าง', en: 'Single-Leg (Right) + T-Pose' },
+        { id: 16, stance: 'single_l', arms: 't_both', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนสองข้าง', en: 'Single-Leg (Left) + T-Pose' },
+        { id: 17, stance: 'single_r', arms: 't_right', th: 'ยืนขาเดียว (ขาขวา) กางแขนขวา', en: 'Single-Leg (Right) + Right T-Pose' },
+        { id: 18, stance: 'single_l', arms: 't_right', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนขวา', en: 'Single-Leg (Left) + Right T-Pose' },
+        { id: 19, stance: 'single_r', arms: 't_left', th: 'ยืนขาเดียว (ขาขวา) กางแขนซ้าย', en: 'Single-Leg (Right) + Left T-Pose' },
+        { id: 20, stance: 'single_l', arms: 't_left', th: 'ยืนขาเดียว (ขาซ้าย) กางแขนซ้าย', en: 'Single-Leg (Left) + Left T-Pose' }
     ];
 
     const videoElement = document.getElementById('webcam');
@@ -501,37 +680,45 @@
     const nextPoseCard = document.getElementById('next-pose-card');
     const cognitiveBanner = document.getElementById('cognitive-banner');
 
-    function resizeCanvas() {
-        gameCanvas.width = uiCanvas.width = window.innerWidth;
-        gameCanvas.height = uiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', () => { resizeCanvas(); checkOrientation(); });
-    resizeCanvas();
+    let cameraInstance = null;
+    let isCameraStarting = false;
 
+    // --- MEDIAPIPE POSE & CAMERA INITIALIZATION ---
     const pose = new Pose({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/${file}`
     });
     pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
     pose.onResults(onPoseResults);
 
-    let cameraInstance = null;
-    let isCameraStarting = false;
-
     async function initCamera() {
         if (cameraInstance || isCameraStarting) return;
         isCameraStarting = true;
         
         try {
+            // Request uncropped native 4:3 sensor resolution (640x480) to maximize physical vertical FOV
             cameraInstance = new Camera(videoElement, {
                 onFrame: async () => {
                     if (videoElement.readyState >= 2) {
                         await pose.send({ image: videoElement });
                     }
                 },
-                width: 480,
-                height: 640
+                width: 640,
+                height: 480
             });
             await cameraInstance.start();
+
+            // Enforce minimum optical/digital zoom (1.0x) on supported mobile camera tracks
+            const stream = videoElement.srcObject;
+            if (stream) {
+                const track = stream.getVideoTracks()[0];
+                if (track && track.getCapabilities) {
+                    const caps = track.getCapabilities();
+                    if (caps.zoom) {
+                        await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min || 1.0 }] }).catch(() => {});
+                    }
+                }
+            }
+
             cameraErrorModal.classList.add('hidden');
         } catch (err) {
             console.error("Camera permission or initialization error:", err);
@@ -543,9 +730,11 @@
     }
 
     window.addEventListener('load', () => {
+        applyLanguage();
         initCamera();
     });
 
+    // --- NAVIGATION & FLOW CONTROL ---
     function selectGame(game) {
         unlockAudio();
         initCamera();
@@ -561,18 +750,7 @@
         STATE.currentStage = stage;
         screenStageSelect.classList.add('hidden');
         screenStart.classList.remove('hidden');
-        const titles = { steady: 'เลียนแบบท่าทาง', proactive: 'เอื้อมมือแตะจุด', reactive: 'เก็บของจากฟ้า' };
-        const instr = {
-            steady: 'เลียนแบบท่าทางตามภาพเงาและทรงตัวให้นิ่งจนครบเวลาที่กำหนด',
-            proactive: stage === 'very_hard'
-                ? 'เอื้อมมือแตะเฉพาะจุด "สีเหลือง" เท่านั้น (ห้ามแตะสีแดงหรือสีเขียว) โดยไม่ขยับเท้า'
-                : 'เอื้อมมือแตะจุดเป้าหมายตามแนวโค้งความยาวแขน โดยไม่ขยับเท้าออกจากตำแหน่งเดิม',
-            reactive: stage === 'very_hard'
-                ? 'เลื่อนตัวรับเฉพาะวัตถุ "สีเหลือง" ด้วยแถบรับเหนือศีรษะ (หลบวัตถุสีแดง)'
-                : 'ก้าวเท้าซ้าย-ขวาเพื่อใช้แถบรับเหนือศีรษะรับวัตถุที่ตกลงมาจากด้านบน'
-        };
-        document.getElementById('start-game-name').innerText = titles[STATE.currentGame];
-        document.getElementById('start-instructions').innerText = instr[STATE.currentGame];
+        updateStartScreenText();
     }
 
     btnBack.onclick = () => {
@@ -583,11 +761,14 @@
             screenStageSelect.classList.add('hidden');
             screenGameSelect.classList.remove('hidden');
             btnBack.classList.add('hidden');
+            STATE.currentGame = null;
+            orientationWarning.classList.add('hidden');
         }
     };
 
     function triggerCountdown() {
         unlockAudio();
+        initCamera();
         document.getElementById('btn-start-countdown').classList.add('hidden');
         const cd = document.getElementById('countdown-overlay');
         cd.classList.remove('hidden');
@@ -601,7 +782,7 @@
                 cd.innerText = val;
                 playSoundCue('countdown_tick');
             } else if (val === 0) {
-                cd.innerText = "เริ่ม!";
+                cd.innerText = I18N[STATE.lang].goText;
                 playSoundCue('countdown_go');
             } else {
                 clearInterval(timer);
@@ -613,28 +794,20 @@
         }, 1000);
     }
 
-    // Non-repeating Shuffle Bag for all 20 Poses
+    // Shuffle Bag Helper (Ensures all 20 poses appear once before any repeats)
     function drawNextPoseFromBag() {
         if (STATE.steady.shuffleBag.length === 0) {
-            const ids = POSE_LIST.map((_, idx) => idx);
-            // Fisher-Yates shuffle
-            for (let i = ids.length - 1; i > 0; i--) {
+            const fresh = [...POSE_LIST];
+            for (let i = fresh.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [ids[i], ids[j]] = [ids[j], ids[i]];
+                [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
             }
-            // Prevent consecutive duplicate across bag refill
-            if (STATE.steady.currentPose && ids[ids.length - 1] === POSE_LIST.indexOf(STATE.steady.currentPose)) {
-                [ids[0], ids[ids.length - 1]] = [ids[ids.length - 1], ids[0]];
+            if (STATE.steady.currentPose && fresh[fresh.length - 1].id === STATE.steady.currentPose.id) {
+                [fresh[0], fresh[fresh.length - 1]] = [fresh[fresh.length - 1], fresh[0]];
             }
-            STATE.steady.shuffleBag = ids;
+            STATE.steady.shuffleBag = fresh;
         }
-        return POSE_LIST[STATE.steady.shuffleBag.pop()];
-    }
-
-    function pickRandomDistortions() {
-        const types = ['blur', 'wave', 'twirl'];
-        STATE.steady.distortion10 = types[Math.floor(Math.random() * types.length)];
-        STATE.steady.distortion20 = types[Math.floor(Math.random() * types.length)];
+        return STATE.steady.shuffleBag.pop();
     }
 
     function startGame() {
@@ -649,23 +822,23 @@
         poseCardsWrapper.classList.add('hidden');
         nextPoseCard.classList.add('hidden');
         cognitiveBanner.classList.add('hidden');
-        gameCanvas.style.filter = 'none';
-        gameCanvas.style.transform = 'scaleX(-1)';
 
         if (STATE.currentGame === 'steady') {
             const cfg = GAME_CONFIG.steady[STATE.currentStage];
             STATE.steady.shuffleBag = [];
-            STATE.steady.targetDuration = cfg.duration;
             STATE.steady.currentPose = drawNextPoseFromBag();
             STATE.steady.nextPose = drawNextPoseFromBag();
             STATE.steady.poseElapsed = 0;
+            STATE.steady.targetDuration = cfg.duration;
             STATE.steady.validSeconds = 0;
             STATE.steady.breakDuration = 0;
-            STATE.steady.errorLoggedForBreak = false;
-            pickRandomDistortions();
+            STATE.steady.breakErrorCounted = false;
+            STATE.steady.activeDistortion = null;
+            STATE.steady.triggered10s = false;
+            STATE.steady.triggered20s = false;
 
+            renderPoseCardCanvases(cfg.visualCue);
             poseCardsWrapper.classList.remove('hidden');
-            renderPoseCardCanvases();
         } else if (STATE.currentGame === 'proactive') {
             const cfg = GAME_CONFIG.proactive[STATE.currentStage];
             STATE.proactive.targets = [];
@@ -674,15 +847,14 @@
             STATE.proactive.lifeSpan = cfg.span;
             STATE.proactive.cooldownTimer = 0;
             if (cfg.cognitiveLoad) {
-                cognitiveBanner.innerText = 'แตะเฉพาะจุด "สีเหลือง" เท่านั้น!';
+                cognitiveBanner.innerText = I18N[STATE.lang].cogBanner;
                 cognitiveBanner.classList.remove('hidden');
             }
         } else if (STATE.currentGame === 'reactive') {
             const cfg = GAME_CONFIG.reactive[STATE.currentStage];
             STATE.reactive.items = [];
             STATE.reactive.speedFactor = cfg.speed;
-            STATE.reactive.spawnTimer = 1.6;
-            // Purple cognitive banner is intentionally hidden in Game 3 Very Hard so it never blocks falling items
+            STATE.reactive.spawnTimer = 1.5;
         }
 
         updateHUD();
@@ -690,7 +862,6 @@
         btnPause.classList.remove('hidden');
         btnBack.classList.add('hidden');
 
-        if (STATE.timerInterval) clearInterval(STATE.timerInterval);
         STATE.timerInterval = setInterval(() => {
             if (!STATE.isPaused) {
                 STATE.timeRemaining--;
@@ -716,50 +887,50 @@
         clearInterval(STATE.timerInterval);
         STATE.isGameActive = false;
         STATE.isPaused = false;
-        gameCanvas.style.filter = 'none';
-        gameCanvas.style.transform = 'scaleX(-1)';
-        poseCardsWrapper.classList.add('hidden');
-        cognitiveBanner.classList.add('hidden');
         screenPause.classList.add('hidden');
         screenResult.classList.add('hidden');
         hud.classList.add('hidden');
+        poseCardsWrapper.classList.add('hidden');
+        cognitiveBanner.classList.add('hidden');
         btnPause.classList.add('hidden');
         btnBack.classList.add('hidden');
         screenGameSelect.classList.remove('hidden');
+        STATE.currentGame = null;
+        orientationWarning.classList.add('hidden');
     }
 
     function endGame() {
         clearInterval(STATE.timerInterval);
         STATE.isGameActive = false;
         playSoundCue('finish');
-        gameCanvas.style.filter = 'none';
-        gameCanvas.style.transform = 'scaleX(-1)';
-        poseCardsWrapper.classList.add('hidden');
-        cognitiveBanner.classList.add('hidden');
 
         let pct = 0;
         let detailStr = '';
+        const t = I18N[STATE.lang];
 
         if (STATE.currentGame === 'steady') {
             const validSec = Math.min(300, Math.round(STATE.steady.validSeconds));
             pct = Math.round((validSec / 300) * 100);
-            detailStr = `เวลาทรงตัวที่ถูกต้อง: ${validSec} / 300 วินาที`;
+            detailStr = t.detailSteady(validSec);
         } else if (STATE.currentGame === 'proactive') {
             const total = Math.max(1, STATE.totalOpportunities);
             const cleanScore = Math.max(0, STATE.score);
             pct = Math.round((cleanScore / total) * 100);
-            detailStr = `แตะสำเร็จ: ${cleanScore} / ${STATE.totalOpportunities} เป้าหมาย`;
+            detailStr = t.detailProactive(cleanScore, STATE.totalOpportunities);
         } else if (STATE.currentGame === 'reactive') {
             const total = Math.max(1, STATE.totalOpportunities);
             const cleanScore = Math.max(0, STATE.score);
             pct = Math.round((cleanScore / total) * 100);
-            detailStr = `รับสำเร็จ: ${cleanScore} / ${STATE.totalOpportunities} ชิ้น`;
+            detailStr = t.detailReactive(cleanScore, STATE.totalOpportunities);
         }
 
         document.getElementById('res-percent').innerText = `${pct}%`;
         document.getElementById('res-detail').innerText = detailStr;
         document.getElementById('res-errors').innerText = STATE.errors;
+
         hud.classList.add('hidden');
+        poseCardsWrapper.classList.add('hidden');
+        cognitiveBanner.classList.add('hidden');
         btnPause.classList.add('hidden');
         screenResult.classList.remove('hidden');
     }
@@ -777,10 +948,10 @@
     }
 
     function triggerFeedback(type) {
+        feedbackOverlay.className = type === 'success' ? 'flash-success' : 'flash-error';
         if (type === 'error') {
             playSoundCue('error');
         }
-        feedbackOverlay.className = type === 'success' ? 'flash-success' : 'flash-error';
         setTimeout(() => { feedbackOverlay.className = ''; }, 400);
     }
 
@@ -794,6 +965,9 @@
         }
     }
 
+    window.addEventListener('resize', checkOrientation);
+
+    // --- BIOMECHANICAL MATH & DRAWING HELPERS ---
     function calculateAngle(p1, p2, p3) {
         const radians = Math.atan2(p3.y - p2.y, p3.x - p2.x) - Math.atan2(p1.y - p2.y, p1.x - p2.x);
         let angle = Math.abs((radians * 180.0) / Math.PI);
@@ -805,193 +979,16 @@
         return Math.hypot(p1.x - p2.x, p1.y - p2.y);
     }
 
-    // --- SILHOUETTE RENDERER FOR GAME 1 CARDS ---
-    function drawPoseSilhouetteCard(canvasEl, poseObj, withCues) {
-        const ctx = canvasEl.getContext('2d');
-        const w = canvasEl.width;
-        const h = canvasEl.height;
-        ctx.clearRect(0, 0, w, h);
-
-        const cx = w / 2;
-        const scale = h / 220;
-        const headY = 36 * scale;
-        const shoulderY = 64 * scale;
-        const hipY = 122 * scale;
-        const floorY = 198 * scale;
-
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(16, floorY + 5);
-        ctx.lineTo(w - 16, floorY + 5);
-        ctx.stroke();
-
-        if (poseObj.stance.startsWith('tandem')) {
-            ctx.save();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = withCues ? '#FBBF24' : 'rgba(56, 189, 248, 0.4)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(cx, hipY + 8);
-            ctx.lineTo(cx, floorY + 10);
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        const lShoulder = { x: cx - 22 * scale, y: shoulderY };
-        const rShoulder = { x: cx + 22 * scale, y: shoulderY };
-        const lHip = { x: cx - 14 * scale, y: hipY };
-        const rHip = { x: cx + 14 * scale, y: hipY };
-
-        let lElbow, lWrist, rElbow, rWrist;
-        if (poseObj.arms === 't_both' || poseObj.arms === 't_left') {
-            lElbow = { x: cx - 48 * scale, y: shoulderY };
-            lWrist = { x: cx - 72 * scale, y: shoulderY };
-        } else if (poseObj.arms === 'hips') {
-            lElbow = { x: cx - 35 * scale, y: shoulderY + 28 * scale };
-            lWrist = { x: cx - 16 * scale, y: hipY - 2 * scale };
-        } else {
-            lElbow = { x: cx - 26 * scale, y: shoulderY + 30 * scale };
-            lWrist = { x: cx - 28 * scale, y: hipY + 22 * scale };
-        }
-
-        if (poseObj.arms === 't_both' || poseObj.arms === 't_right') {
-            rElbow = { x: cx + 48 * scale, y: shoulderY };
-            rWrist = { x: cx + 72 * scale, y: shoulderY };
-        } else if (poseObj.arms === 'hips') {
-            rElbow = { x: cx + 35 * scale, y: shoulderY + 28 * scale };
-            rWrist = { x: cx + 16 * scale, y: hipY - 2 * scale };
-        } else {
-            rElbow = { x: cx + 26 * scale, y: shoulderY + 30 * scale };
-            rWrist = { x: cx + 28 * scale, y: hipY + 22 * scale };
-        }
-
-        let lKnee, lAnkle, rKnee, rAnkle, frontFoot = null;
-        if (poseObj.stance === 'double') {
-            lKnee = { x: cx - 15 * scale, y: 160 * scale };
-            lAnkle = { x: cx - 15 * scale, y: floorY };
-            rKnee = { x: cx + 15 * scale, y: 160 * scale };
-            rAnkle = { x: cx + 15 * scale, y: floorY };
-        } else if (poseObj.stance === 'tandem_r') {
-            lKnee = { x: cx - 3 * scale, y: 154 * scale };
-            lAnkle = { x: cx - 2 * scale, y: floorY - 12 * scale };
-            rKnee = { x: cx + 3 * scale, y: 164 * scale };
-            rAnkle = { x: cx + 2 * scale, y: floorY + 4 * scale };
-            frontFoot = 'R';
-        } else if (poseObj.stance === 'tandem_l') {
-            rKnee = { x: cx + 3 * scale, y: 154 * scale };
-            rAnkle = { x: cx + 2 * scale, y: floorY - 12 * scale };
-            lKnee = { x: cx - 3 * scale, y: 164 * scale };
-            lAnkle = { x: cx - 2 * scale, y: floorY + 4 * scale };
-            frontFoot = 'L';
-        } else if (poseObj.stance === 'single_r') {
-            rKnee = { x: cx + 12 * scale, y: 160 * scale };
-            rAnkle = { x: cx + 12 * scale, y: floorY };
-            lKnee = { x: cx - 26 * scale, y: 146 * scale };
-            lAnkle = { x: cx - 14 * scale, y: 170 * scale };
-        } else if (poseObj.stance === 'single_l') {
-            lKnee = { x: cx - 12 * scale, y: 160 * scale };
-            lAnkle = { x: cx - 12 * scale, y: floorY };
-            rKnee = { x: cx + 26 * scale, y: 146 * scale };
-            rAnkle = { x: cx + 14 * scale, y: 170 * scale };
-        }
-
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.fillStyle = '#38BDF8';
-        ctx.strokeStyle = '#38BDF8';
-
-        ctx.beginPath();
-        ctx.moveTo(lShoulder.x, lShoulder.y);
-        ctx.lineTo(rShoulder.x, rShoulder.y);
-        ctx.lineTo(rHip.x, rHip.y);
-        ctx.lineTo(lHip.x, lHip.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.lineWidth = 9 * scale;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, headY, 13 * scale, 0, Math.PI * 2);
-        ctx.fill();
-
-        function drawLimb(p1, p2, p3, col, lw) {
-            ctx.strokeStyle = col;
-            ctx.lineWidth = lw * scale;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.lineTo(p3.x, p3.y);
-            ctx.stroke();
-        }
-
-        if (frontFoot === 'R') {
-            drawLimb(lHip, lKnee, lAnkle, '#0284C7', 10);
-            drawLimb(rHip, rKnee, rAnkle, '#38BDF8', 11);
-        } else if (frontFoot === 'L') {
-            drawLimb(rHip, rKnee, rAnkle, '#0284C7', 10);
-            drawLimb(lHip, lKnee, lAnkle, '#38BDF8', 11);
-        } else {
-            drawLimb(lHip, lKnee, lAnkle, '#38BDF8', 11);
-            drawLimb(rHip, rKnee, rAnkle, '#38BDF8', 11);
-        }
-
-        ctx.fillStyle = frontFoot === 'L' ? '#FBBF24' : '#38BDF8';
-        ctx.beginPath();
-        ctx.ellipse(lAnkle.x, lAnkle.y + 2, 7 * scale, 4 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = frontFoot === 'R' ? '#FBBF24' : '#38BDF8';
-        ctx.beginPath();
-        ctx.ellipse(rAnkle.x, rAnkle.y + 2, 7 * scale, 4 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        drawLimb(lShoulder, lElbow, lWrist, '#38BDF8', 9);
-        drawLimb(rShoulder, rElbow, rWrist, '#38BDF8', 9);
-
-        if (withCues) {
-            const cuePts = [];
-            if (poseObj.arms === 't_both' || poseObj.arms === 't_left' || poseObj.arms === 'hips') cuePts.push(lWrist);
-            if (poseObj.arms === 't_both' || poseObj.arms === 't_right' || poseObj.arms === 'hips') cuePts.push(rWrist);
-            if (poseObj.stance === 'single_r') cuePts.push(lAnkle);
-            if (poseObj.stance === 'single_l') cuePts.push(rAnkle);
-            if (poseObj.stance === 'tandem_r') cuePts.push(rAnkle);
-            if (poseObj.stance === 'tandem_l') cuePts.push(lAnkle);
-
-            cuePts.forEach(pt => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(16, 185, 129, 0.45)';
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#10B981';
-                ctx.stroke();
-                ctx.restore();
-            });
-        }
-    }
-
-    function renderPoseCardCanvases() {
-        const showCues = GAME_CONFIG.steady[STATE.currentStage]?.visualCues || false;
-        drawPoseSilhouetteCard(document.getElementById('current-pose-canvas'), STATE.steady.currentPose, showCues);
-        drawPoseSilhouetteCard(document.getElementById('next-pose-canvas'), STATE.steady.nextPose, showCues);
-    }
-
-    function drawArrow(ctx, fromX, fromY, toX, toY, color) {
-        const headlen = 16;
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, width = 6) {
+        const headlen = 18;
         const dx = toX - fromX;
         const dy = toY - fromY;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 15) return;
         const angle = Math.atan2(dy, dx);
-
         ctx.save();
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        ctx.lineWidth = 5;
+        ctx.lineWidth = width;
         ctx.lineCap = 'round';
-
         ctx.beginPath();
         ctx.moveTo(fromX, fromY);
         ctx.lineTo(toX, toY);
@@ -1006,51 +1003,228 @@
         ctx.restore();
     }
 
+    // --- POSE SILHOUETTE RENDERER (FOR GAME 1 HUD CARDS) ---
+    function renderPoseCardCanvases(withCues) {
+        const curCanvas = document.getElementById('current-pose-canvas');
+        drawPoseSilhouette(curCanvas.getContext('2d'), curCanvas.width, curCanvas.height, STATE.steady.currentPose, withCues);
+
+        const nxtCanvas = document.getElementById('next-pose-canvas');
+        drawPoseSilhouette(nxtCanvas.getContext('2d'), nxtCanvas.width, nxtCanvas.height, STATE.steady.nextPose, withCues);
+    }
+
+    function drawPoseSilhouette(ctx, w, h, pose, withCues) {
+        if (!pose) return;
+        ctx.clearRect(0, 0, w, h);
+
+        const sx = w / 180;
+        const sy = h / 220;
+        const cx = w / 2;
+        const headY = 36 * sy;
+        const shoulderY = 64 * sy;
+        const hipY = 122 * sy;
+        const floorY = 198 * sy;
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16 * sx, floorY + 5);
+        ctx.lineTo(w - 16 * sx, floorY + 5);
+        ctx.stroke();
+
+        if (pose.stance.startsWith('tandem')) {
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = withCues ? '#FBBF24' : 'rgba(56, 189, 248, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, hipY + 8 * sy);
+            ctx.lineTo(cx, floorY + 10 * sy);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        const lShoulder = { x: cx - 22 * sx, y: shoulderY };
+        const rShoulder = { x: cx + 22 * sx, y: shoulderY };
+        const lHip = { x: cx - 14 * sx, y: hipY };
+        const rHip = { x: cx + 14 * sx, y: hipY };
+
+        let lElbow, lWrist, rElbow, rWrist;
+        if (pose.arms === 't_both' || pose.arms === 't_left') {
+            lElbow = { x: cx - 48 * sx, y: shoulderY };
+            lWrist = { x: cx - 72 * sx, y: shoulderY };
+        } else if (pose.arms === 'hips') {
+            lElbow = { x: cx - 36 * sx, y: shoulderY + 28 * sy };
+            lWrist = { x: cx - 16 * sx, y: hipY - 2 * sy };
+        } else {
+            lElbow = { x: cx - 26 * sx, y: shoulderY + 30 * sy };
+            lWrist = { x: cx - 28 * sx, y: hipY + 22 * sy };
+        }
+
+        if (pose.arms === 't_both' || pose.arms === 't_right') {
+            rElbow = { x: cx + 48 * sx, y: shoulderY };
+            rWrist = { x: cx + 72 * sx, y: shoulderY };
+        } else if (pose.arms === 'hips') {
+            rElbow = { x: cx + 36 * sx, y: shoulderY + 28 * sy };
+            rWrist = { x: cx + 16 * sx, y: hipY - 2 * sy };
+        } else {
+            rElbow = { x: cx + 26 * sx, y: shoulderY + 30 * sy };
+            rWrist = { x: cx + 28 * sx, y: hipY + 22 * sy };
+        }
+
+        let lKnee, lAnkle, rKnee, rAnkle, frontFoot = null;
+        if (pose.stance === 'double') {
+            lKnee = { x: cx - 15 * sx, y: 160 * sy };
+            lAnkle = { x: cx - 15 * sx, y: floorY };
+            rKnee = { x: cx + 15 * sx, y: 160 * sy };
+            rAnkle = { x: cx + 15 * sx, y: floorY };
+        } else if (pose.stance === 'tandem_r') {
+            lKnee = { x: cx - 3 * sx, y: 154 * sy };
+            lAnkle = { x: cx - 2 * sx, y: floorY - 12 * sy };
+            rKnee = { x: cx + 3 * sx, y: 164 * sy };
+            rAnkle = { x: cx + 2 * sx, y: floorY + 4 * sy };
+            frontFoot = 'R';
+        } else if (pose.stance === 'tandem_l') {
+            rKnee = { x: cx + 3 * sx, y: 154 * sy };
+            rAnkle = { x: cx + 2 * sx, y: floorY - 12 * sy };
+            lKnee = { x: cx - 3 * sx, y: 164 * sy };
+            lAnkle = { x: cx - 2 * sx, y: floorY + 4 * sy };
+            frontFoot = 'L';
+        } else if (pose.stance === 'single_r') {
+            rKnee = { x: cx + 12 * sx, y: 160 * sy };
+            rAnkle = { x: cx + 12 * sx, y: floorY };
+            lKnee = { x: cx - 26 * sx, y: 146 * sy };
+            lAnkle = { x: cx - 14 * sx, y: 170 * sy };
+        } else if (pose.stance === 'single_l') {
+            lKnee = { x: cx - 12 * sx, y: 160 * sy };
+            lAnkle = { x: cx - 12 * sx, y: floorY };
+            rKnee = { x: cx + 26 * sx, y: 146 * sy };
+            rAnkle = { x: cx + 14 * sx, y: 170 * sy };
+        }
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = '#38BDF8';
+        ctx.strokeStyle = '#38BDF8';
+
+        ctx.beginPath();
+        ctx.moveTo(lShoulder.x, lShoulder.y);
+        ctx.lineTo(rShoulder.x, rShoulder.y);
+        ctx.lineTo(rHip.x, rHip.y);
+        ctx.lineTo(lHip.x, lHip.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 8 * sx;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, headY + 10 * sy);
+        ctx.lineTo(cx, shoulderY);
+        ctx.lineWidth = 8 * sx;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, headY, 12 * sx, 0, Math.PI * 2);
+        ctx.fill();
+
+        function drawLimb(p1, p2, p3, col, lw) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = lw * sx;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.stroke();
+        }
+
+        if (frontFoot === 'R') {
+            drawLimb(lHip, lKnee, lAnkle, '#0284C7', 9);
+            drawLimb(rHip, rKnee, rAnkle, '#38BDF8', 10);
+        } else if (frontFoot === 'L') {
+            drawLimb(rHip, rKnee, rAnkle, '#0284C7', 9);
+            drawLimb(lHip, lKnee, lAnkle, '#38BDF8', 10);
+        } else {
+            drawLimb(lHip, lKnee, lAnkle, '#38BDF8', 10);
+            drawLimb(rHip, rKnee, rAnkle, '#38BDF8', 10);
+        }
+
+        ctx.fillStyle = frontFoot === 'L' ? '#FBBF24' : '#38BDF8';
+        ctx.beginPath();
+        ctx.ellipse(lAnkle.x, lAnkle.y + 2, 6 * sx, 3.5 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = frontFoot === 'R' ? '#FBBF24' : '#38BDF8';
+        ctx.beginPath();
+        ctx.ellipse(rAnkle.x, rAnkle.y + 2, 6 * sx, 3.5 * sy, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawLimb(lShoulder, lElbow, lWrist, '#38BDF8', 8.5);
+        drawLimb(rShoulder, rElbow, rWrist, '#38BDF8', 8.5);
+
+        if (withCues) {
+            const rings = [];
+            if (pose.arms === 't_both' || pose.arms === 't_left' || pose.arms === 'hips') rings.push(lWrist);
+            if (pose.arms === 't_both' || pose.arms === 't_right' || pose.arms === 'hips') rings.push(rWrist);
+            if (pose.stance === 'single_r' || pose.stance === 'tandem_l') rings.push(lAnkle);
+            if (pose.stance === 'single_l' || pose.stance === 'tandem_r') rings.push(rAnkle);
+
+            rings.forEach(pt => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 7 * sx, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.45)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#10B981';
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+    }
+
+    // --- MAIN MEDIAPIPE FRAME LOOP ---
     function onPoseResults(results) {
         const now = performance.now();
-        const dt = Math.min(0.1, (now - STATE.lastFrameTime) / 1000 || 0.033);
+        const dt = Math.min(0.1, (now - (STATE.lastFrameTime || now)) / 1000);
         STATE.lastFrameTime = now;
 
-        const imgW = results.image.width || 720;
-        const imgH = results.image.height || 1280;
-        const imgAspect = imgW / imgH;
-        const canvasAspect = gameCanvas.width / gameCanvas.height;
+        const vidW = videoElement.videoWidth || 480;
+        const vidH = videoElement.videoHeight || 640;
 
-        let drawW, drawH, offsetX, offsetY;
-        if (canvasAspect > imgAspect) {
-            drawW = gameCanvas.width;
-            drawH = gameCanvas.width / imgAspect;
-            offsetX = 0;
-            offsetY = (gameCanvas.height - drawH) / 2;
-        } else {
-            drawH = gameCanvas.height;
-            drawW = gameCanvas.height * imgAspect;
-            offsetX = (gameCanvas.width - drawW) / 2;
-            offsetY = 0;
+        if (gameCanvas.width !== vidW || gameCanvas.height !== vidH) {
+            gameCanvas.width = uiCanvas.width = vidW;
+            gameCanvas.height = uiCanvas.height = vidH;
         }
-        renderParams = { drawW, drawH, offsetX, offsetY };
 
-        // Draw video frame onto mirrored game Canvas
+        // Render Live Camera Background (with optional Sensory Conflict in Game 1 Very Hard)
         gCtx.save();
         gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
 
-        // Apply Wave Distortion if active in Very Hard Game 1
-        if (STATE.isGameActive && !STATE.isPaused && STATE.currentGame === 'steady' &&
-            STATE.currentStage === 'very_hard' && STATE.steady.activeDistortion === 'wave') {
-            const slices = 24;
-            const sliceH = drawH / slices;
-            const srcSliceH = imgH / slices;
-            const phase = now * 0.006;
-            for (let i = 0; i < slices; i++) {
-                const waveOffset = Math.sin(phase + i * 0.45) * 18;
-                gCtx.drawImage(
-                    results.image,
-                    0, i * srcSliceH, imgW, srcSliceH,
-                    offsetX + waveOffset, offsetY + i * sliceH, drawW, sliceH + 1
-                );
+        const dist = (STATE.isGameActive && !STATE.isPaused && STATE.currentGame === 'steady') ? STATE.steady.activeDistortion : null;
+        if (dist && now < dist.endTime) {
+            if (dist.type === 'blur') {
+                gCtx.filter = 'blur(12px)';
+                gCtx.drawImage(results.image, 0, 0, gameCanvas.width, gameCanvas.height);
+            } else if (dist.type === 'twirl') {
+                // Bounded gentle tilt/twirl (+/- 20 degrees max to prevent motion sickness)
+                const angleRad = Math.sin(now / 350) * (20 * Math.PI / 180);
+                gCtx.translate(gameCanvas.width / 2, gameCanvas.height / 2);
+                gCtx.rotate(angleRad);
+                gCtx.scale(1.18, 1.18);
+                gCtx.drawImage(results.image, -gameCanvas.width / 2, -gameCanvas.height / 2, gameCanvas.width, gameCanvas.height);
+            } else if (dist.type === 'wave') {
+                const sliceH = 12;
+                for (let y = 0; y < gameCanvas.height; y += sliceH) {
+                    const offsetX = Math.sin((y / 32) + (now / 140)) * 22;
+                    gCtx.drawImage(
+                        results.image,
+                        0, y, gameCanvas.width, sliceH,
+                        offsetX, y, gameCanvas.width, sliceH
+                    );
+                }
             }
         } else {
-            gCtx.drawImage(results.image, offsetX, offsetY, drawW, drawH);
+            gCtx.filter = 'none';
+            gCtx.drawImage(results.image, 0, 0, gameCanvas.width, gameCanvas.height);
         }
         gCtx.restore();
 
@@ -1061,546 +1235,465 @@
 
         if (STATE.isGameActive && !STATE.isPaused) {
             if (STATE.currentGame === 'steady') runSteadyStateGame(results.poseLandmarks, dt, now);
-            else if (STATE.currentGame === 'proactive') runProactiveGame(results.poseLandmarks, dt);
+            else if (STATE.currentGame === 'proactive') runProactiveGame(results.poseLandmarks, dt, now);
             else if (STATE.currentGame === 'reactive') runReactiveGame(results.poseLandmarks, dt);
         }
     }
 
-    // =========================================================================
-    // GAME 1: "เลียนแบบท่าทาง" (STEADY-STATE BALANCE)
-    // =========================================================================
-    function evaluatePoseBiomechanics(lm, poseObj) {
-        const lShoulder = lm[11], rShoulder = lm[12];
-        const lElbow = lm[13], rElbow = lm[14];
-        const lWrist = lm[15], rWrist = lm[16];
+    // --- GAME 1: STEADY-STATE BALANCE ("เลียนแบบท่าทาง") ---
+    function evaluatePoseAccuracy(lm, pose) {
+        const lSh = lm[11], rSh = lm[12];
+        const lEl = lm[13], rEl = lm[14];
+        const lWr = lm[15], rWr = lm[16];
         const lHip = lm[23], rHip = lm[24];
         const lKnee = lm[25], rKnee = lm[26];
-        const lAnkle = lm[27], rAnkle = lm[28];
+        const lAnk = lm[27], rAnk = lm[28];
 
-        const shoulderWidth = Math.max(0.08, getDistance(lShoulder, rShoulder));
-        const torsoLen = Math.max(0.15, getDistance(lShoulder, lHip));
+        const shoulderWidth = Math.max(0.05, getDistance(lSh, rSh));
+        const torsoLen = Math.max(0.1, getDistance({ x: (lSh.x + rSh.x) / 2, y: (lSh.y + rSh.y) / 2 }, { x: (lHip.x + rHip.x) / 2, y: (lHip.y + rHip.y) / 2 }));
 
-        // Note: MediaPipe landmarks correspond directly to anatomical left/right
-        // On mirrored screen, user's anatomical left is screen-left (higher normX)
-        const issues = []; // { limbPt, targetScreenPt }
-
-        // 1. Evaluate Arms
-        const lShoulderAngle = calculateAngle(lHip, lShoulder, lElbow);
-        const lElbowAngle = calculateAngle(lShoulder, lElbow, lWrist);
-        const rShoulderAngle = calculateAngle(rHip, rShoulder, rElbow);
-        const rElbowAngle = calculateAngle(rShoulder, rElbow, rWrist);
-
-        let leftArmOk = true;
-        let rightArmOk = true;
-        let leftArmTarget = { x: lShoulder.x + shoulderWidth * 1.3, y: lShoulder.y };
-        let rightArmTarget = { x: rShoulder.x - shoulderWidth * 1.3, y: rShoulder.y };
-
-        if (poseObj.arms === 't_both' || poseObj.arms === 't_left') {
-            leftArmOk = Math.abs(lShoulderAngle - 90) <= 22 && lElbowAngle >= 145;
-            leftArmTarget = { x: Math.min(0.92, lShoulder.x + torsoLen * 0.9), y: lShoulder.y };
-        } else if (poseObj.arms === 'hips') {
-            leftArmOk = getDistance(lWrist, lHip) <= shoulderWidth * 0.85;
-            leftArmTarget = { x: lHip.x + shoulderWidth * 0.15, y: lHip.y };
-        } else {
-            // Relaxed at side
-            leftArmOk = lShoulderAngle <= 35;
-            leftArmTarget = { x: lHip.x + shoulderWidth * 0.25, y: lHip.y + torsoLen * 0.3 };
-        }
-
-        if (poseObj.arms === 't_both' || poseObj.arms === 't_right') {
-            rightArmOk = Math.abs(rShoulderAngle - 90) <= 22 && rElbowAngle >= 145;
-            rightArmTarget = { x: Math.max(0.08, rShoulder.x - torsoLen * 0.9), y: rShoulder.y };
-        } else if (poseObj.arms === 'hips') {
-            rightArmOk = getDistance(rWrist, rHip) <= shoulderWidth * 0.85;
-            rightArmTarget = { x: rHip.x - shoulderWidth * 0.15, y: rHip.y };
-        } else {
-            rightArmOk = rShoulderAngle <= 35;
-            rightArmTarget = { x: rHip.x - shoulderWidth * 0.25, y: rHip.y + torsoLen * 0.3 };
-        }
-
-        if (!leftArmOk) issues.push({ current: lWrist, target: leftArmTarget });
-        if (!rightArmOk) issues.push({ current: rWrist, target: rightArmTarget });
-
-        // 2. Evaluate Stance / Legs
-        const ankleXDiff = Math.abs(lAnkle.x - rAnkle.x);
-        const ankleYDiff = lAnkle.y - rAnkle.y; // Positive if Left ankle is lower on screen (in front)
-
-        let legsOk = true;
-        let legIssuePt = null;
-        let legTargetPt = null;
-
-        if (poseObj.stance === 'double') {
-            // Feet roughly shoulder-width apart and level
-            legsOk = Math.abs(ankleYDiff) < torsoLen * 0.25 && ankleXDiff >= shoulderWidth * 0.4;
-            if (!legsOk) {
-                legIssuePt = rAnkle;
-                legTargetPt = { x: rHip.x, y: Math.max(lAnkle.y, rAnkle.y) };
-            }
-        } else if (poseObj.stance.startsWith('tandem')) {
-            // Narrow base of support (feet close to vertical centerline) + subtle vertical offset allowance
-            const narrowBase = ankleXDiff <= shoulderWidth * 0.75;
-            const subtleOffsetOk = poseObj.stance === 'tandem_r'
-                ? (rAnkle.y >= lAnkle.y - torsoLen * 0.08)
-                : (lAnkle.y >= rAnkle.y - torsoLen * 0.08);
-            legsOk = narrowBase && subtleOffsetOk;
-            if (!legsOk) {
-                const frontAnkle = poseObj.stance === 'tandem_r' ? rAnkle : lAnkle;
-                const midX = (lHip.x + rHip.x) / 2;
-                legIssuePt = frontAnkle;
-                legTargetPt = { x: midX, y: Math.max(lAnkle.y, rAnkle.y) + 0.03 };
-            }
-        } else if (poseObj.stance === 'single_r') {
-            // Standing on Right leg; Left ankle lifted higher than Right ankle
-            const lifted = (rAnkle.y - lAnkle.y) >= torsoLen * 0.16;
-            legsOk = lifted;
-            if (!legsOk) {
-                legIssuePt = lAnkle;
-                legTargetPt = { x: lAnkle.x, y: rAnkle.y - torsoLen * 0.25 };
-            }
-        } else if (poseObj.stance === 'single_l') {
-            // Standing on Left leg; Right ankle lifted higher than Left ankle
-            const lifted = (lAnkle.y - rAnkle.y) >= torsoLen * 0.16;
-            legsOk = lifted;
-            if (!legsOk) {
-                legIssuePt = rAnkle;
-                legTargetPt = { x: rAnkle.x, y: lAnkle.y - torsoLen * 0.25 };
-            }
-        }
-
-        if (!legsOk && legIssuePt && legTargetPt) {
-            issues.push({ current: legIssuePt, target: legTargetPt });
-        }
-
-        return {
-            isValid: issues.length === 0,
-            issues,
-            cueTargets: [
-                { pt: lWrist, ok: leftArmOk, target: leftArmTarget },
-                { pt: rWrist, ok: rightArmOk, target: rightArmTarget },
-                ...(legTargetPt ? [{ pt: legIssuePt, ok: legsOk, target: legTargetPt }] : [])
-            ]
+        const limbs = {
+            leftArm: { valid: true, target: null, actual: { x: (1 - lWr.x) * uiCanvas.width, y: lWr.y * uiCanvas.height } },
+            rightArm: { valid: true, target: null, actual: { x: (1 - rWr.x) * uiCanvas.width, y: rWr.y * uiCanvas.height } },
+            legs: { valid: true, target: null, actual: null }
         };
+
+        // 1. Evaluate Left Arm
+        if (pose.arms === 't_both' || pose.arms === 't_left') {
+            const elbowAng = calculateAngle(lSh, lEl, lWr);
+            const shoulderAng = calculateAngle(lHip, lSh, lEl);
+            limbs.leftArm.valid = (elbowAng >= 150) && (Math.abs(shoulderAng - 90) <= 22);
+            limbs.leftArm.target = { x: (1 - (lSh.x + torsoLen * 0.85)) * uiCanvas.width, y: lSh.y * uiCanvas.height };
+        } else if (pose.arms === 'hips') {
+            const wristToHip = getDistance(lWr, lHip);
+            limbs.leftArm.valid = wristToHip < shoulderWidth * 0.95;
+            limbs.leftArm.target = { x: (1 - lHip.x) * uiCanvas.width, y: lHip.y * uiCanvas.height };
+        } else {
+            limbs.leftArm.valid = lWr.y > lHip.y - 0.05;
+        }
+
+        // 2. Evaluate Right Arm
+        if (pose.arms === 't_both' || pose.arms === 't_right') {
+            const elbowAng = calculateAngle(rSh, rEl, rWr);
+            const shoulderAng = calculateAngle(rHip, rSh, rEl);
+            limbs.rightArm.valid = (elbowAng >= 150) && (Math.abs(shoulderAng - 90) <= 22);
+            limbs.rightArm.target = { x: (1 - (rSh.x - torsoLen * 0.85)) * uiCanvas.width, y: rSh.y * uiCanvas.height };
+        } else if (pose.arms === 'hips') {
+            const wristToHip = getDistance(rWr, rHip);
+            limbs.rightArm.valid = wristToHip < shoulderWidth * 0.95;
+            limbs.rightArm.target = { x: (1 - rHip.x) * uiCanvas.width, y: rHip.y * uiCanvas.height };
+        } else {
+            limbs.rightArm.valid = rWr.y > rHip.y - 0.05;
+        }
+
+        // 3. Evaluate Stance (Double, Tandem, or Single-Legged)
+        const ankleHorizDiff = Math.abs(lAnk.x - rAnk.x);
+        const ankleVertDiff = lAnk.y - rAnk.y;
+
+        if (pose.stance === 'double') {
+            limbs.legs.valid = Math.abs(ankleVertDiff) < torsoLen * 0.22;
+        } else if (pose.stance === 'tandem_r' || pose.stance === 'tandem_l') {
+            limbs.legs.valid = ankleHorizDiff < shoulderWidth * 0.85;
+            const frontAnk = pose.stance === 'tandem_r' ? rAnk : lAnk;
+            limbs.legs.target = { x: (1 - ((lHip.x + rHip.x) / 2)) * uiCanvas.width, y: frontAnk.y * uiCanvas.height };
+            limbs.legs.actual = { x: (1 - frontAnk.x) * uiCanvas.width, y: frontAnk.y * uiCanvas.height };
+        } else if (pose.stance === 'single_r') {
+            limbs.legs.valid = (rAnk.y - lAnk.y) > torsoLen * 0.14;
+            limbs.legs.target = { x: (1 - lHip.x) * uiCanvas.width, y: (rAnk.y - torsoLen * 0.25) * uiCanvas.height };
+            limbs.legs.actual = { x: (1 - lAnk.x) * uiCanvas.width, y: lAnk.y * uiCanvas.height };
+        } else if (pose.stance === 'single_l') {
+            limbs.legs.valid = (lAnk.y - rAnk.y) > torsoLen * 0.14;
+            limbs.legs.target = { x: (1 - rHip.x) * uiCanvas.width, y: (lAnk.y - torsoLen * 0.25) * uiCanvas.height };
+            limbs.legs.actual = { x: (1 - rAnk.x) * uiCanvas.width, y: rAnk.y * uiCanvas.height };
+        }
+
+        const isValid = limbs.leftArm.valid && limbs.rightArm.valid && limbs.legs.valid;
+        return { isValid, limbs };
     }
 
     function runSteadyStateGame(lm, dt, now) {
         const cfg = GAME_CONFIG.steady[STATE.currentStage];
         const st = STATE.steady;
+
         st.poseElapsed += dt;
 
-        // Check Pose Transition
-        if (st.poseElapsed >= st.targetDuration) {
-            st.currentPose = st.nextPose;
-            st.nextPose = drawNextPoseFromBag();
-            st.poseElapsed = 0;
-            st.breakDuration = 0;
-            st.errorLoggedForBreak = false;
-            pickRandomDistortions();
-            nextPoseCard.classList.add('hidden');
-            renderPoseCardCanvases();
-            triggerFeedback('success');
-        }
-
-        // Show Next Pose Card 3 seconds before current pose finishes
-        const timeLeftInPose = Math.max(0, st.targetDuration - st.poseElapsed);
-        if (timeLeftInPose <= 3.0) {
+        // 3-Second Upcoming Posture Preview Card
+        const remainingInPose = st.targetDuration - st.poseElapsed;
+        if (remainingInPose <= 3.0 && remainingInPose > 0) {
             nextPoseCard.classList.remove('hidden');
         } else {
             nextPoseCard.classList.add('hidden');
         }
 
-        // Sensory-Conflict Visual Distortions in "ยากมาก" at 10s and 20s (each lasting 4 seconds)
-        st.activeDistortion = null;
+        // Timed Sensory Conflict in "ยากมาก" (at 10s and 20s of each 30s pose)
         if (cfg.sensoryConflict) {
-            if (st.poseElapsed >= 10 && st.poseElapsed <= 14) {
-                st.activeDistortion = st.distortion10;
-            } else if (st.poseElapsed >= 20 && st.poseElapsed <= 24) {
-                st.activeDistortion = st.distortion20;
+            const types = ['blur', 'wave', 'twirl'];
+            if (st.poseElapsed >= 10 && !st.triggered10s) {
+                st.triggered10s = true;
+                st.activeDistortion = { type: types[Math.floor(Math.random() * types.length)], endTime: now + 4000 };
+            }
+            if (st.poseElapsed >= 20 && !st.triggered20s) {
+                st.triggered20s = true;
+                st.activeDistortion = { type: types[Math.floor(Math.random() * types.length)], endTime: now + 4000 };
             }
         }
 
-        if (st.activeDistortion === 'blur') {
-            gameCanvas.style.filter = 'blur(8px)';
-            gameCanvas.style.transform = 'scaleX(-1)';
-        } else if (st.activeDistortion === 'twirl') {
-            // Bounded +/- 20 degrees gentle tilt/swirl to prevent motion sickness
-            const deg = Math.sin(now * 0.003) * 20;
-            gameCanvas.style.filter = 'none';
-            gameCanvas.style.transform = `scaleX(-1) scale(1.12) rotate(${deg.toFixed(1)}deg)`;
-        } else {
-            gameCanvas.style.filter = 'none';
-            gameCanvas.style.transform = 'scaleX(-1)';
+        // Advance to next pose when duration completes
+        if (st.poseElapsed >= st.targetDuration) {
+            triggerFeedback('success');
+            st.currentPose = st.nextPose;
+            st.nextPose = drawNextPoseFromBag();
+            st.poseElapsed = 0;
+            st.breakDuration = 0;
+            st.breakErrorCounted = false;
+            st.triggered10s = false;
+            st.triggered20s = false;
+            st.activeDistortion = null;
+            nextPoseCard.classList.add('hidden');
+            renderPoseCardCanvases(cfg.visualCue);
         }
 
-        // Evaluate Biomechanical Posture
-        const evalRes = evaluatePoseBiomechanics(lm, st.currentPose);
-        const inSetupGrace = st.poseElapsed <= 2.5; // 2.5s initial setup grace window
+        const evalRes = evaluatePoseAccuracy(lm, st.currentPose);
+        const inSetupGrace = st.poseElapsed < 2.5;
 
+        // Score & 1.0-Second Wobble Buffer Logic
         if (evalRes.isValid) {
             st.validSeconds += dt;
             st.breakDuration = 0;
-            st.errorLoggedForBreak = false;
-        } else {
-            if (inSetupGrace) {
-                // During initial 2.5s setup window, don't log errors; count score once settled or pause gently
-                st.breakDuration = 0;
-            } else {
-                st.breakDuration += dt;
-                // Misplacements <= 1.0s do not penalize score or count as error
-                if (st.breakDuration <= 1.0) {
-                    st.validSeconds += dt;
-                } else {
-                    // Break > 1.0s pauses score until all limbs return to valid pose & logs +1 error once per break event
-                    if (!st.errorLoggedForBreak) {
-                        STATE.errors += 1;
-                        st.errorLoggedForBreak = true;
-                        triggerFeedback('error');
-                    }
-                }
+            st.breakErrorCounted = false;
+        } else if (!inSetupGrace) {
+            st.breakDuration += dt;
+            if (st.breakDuration > 1.0 && !st.breakErrorCounted) {
+                STATE.errors += 1;
+                st.breakErrorCounted = true;
+                triggerFeedback('error');
             }
+        } else {
+            st.validSeconds += dt;
         }
 
         updateHUD();
 
-        // Render Visual Cues in "ง่ายมาก" (Very Easy)
-        if (cfg.visualCues) {
-            evalRes.cueTargets.forEach(item => {
-                const targetScr = normToScreen(item.target.x, item.target.y);
-                const currScr = normToScreen(item.pt.x, item.pt.y);
+        // Draw Visual Cues for "ง่ายมาก" (Green target rings; Red + Guiding Arrow if misplaced)
+        if (cfg.visualCue) {
+            const cueList = [evalRes.limbs.leftArm, evalRes.limbs.rightArm, evalRes.limbs.legs];
+            cueList.forEach(item => {
+                if (!item.target) return;
+                const ok = item.valid || inSetupGrace;
+                const col = ok ? '#10B981' : '#EF4444';
 
                 uiCtx.save();
                 uiCtx.beginPath();
-                uiCtx.arc(targetScr.x, targetScr.y, 26, 0, Math.PI * 2);
-                uiCtx.fillStyle = item.ok ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.4)';
+                uiCtx.arc(item.target.x, item.target.y, 24, 0, Math.PI * 2);
+                uiCtx.fillStyle = ok ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.30)';
                 uiCtx.fill();
                 uiCtx.lineWidth = 4;
-                uiCtx.strokeStyle = item.ok ? '#10B981' : '#EF4444';
+                uiCtx.strokeStyle = col;
                 uiCtx.stroke();
                 uiCtx.restore();
 
-                if (!item.ok) {
-                    drawArrow(uiCtx, currScr.x, currScr.y, targetScr.x, targetScr.y, '#EF4444');
+                if (!ok && item.actual) {
+                    drawArrow(uiCtx, item.actual.x, item.actual.y, item.target.x, item.target.y, '#EF4444', 6);
                 }
             });
         }
 
-        // Bottom Pose Status & Progress Bar
-        const boxW = Math.min(360, uiCanvas.width - 32);
-        const boxX = (uiCanvas.width - boxW) / 2;
-        const boxY = uiCanvas.height - 95;
-
-        uiCtx.save();
+        // Bottom Hold Progress & Pose Status Bar
+        const boxW = uiCanvas.width - 40;
+        const boxX = 20;
+        const boxY = uiCanvas.height - 84;
         uiCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         uiCtx.beginPath();
-        uiCtx.roundRect(boxX, boxY, boxW, 72, 16);
+        uiCtx.roundRect(boxX, boxY, boxW, 64, 16);
         uiCtx.fill();
 
         uiCtx.font = 'bold 18px sans-serif';
         uiCtx.textAlign = 'center';
+        const t = I18N[STATE.lang];
+        const poseName = STATE.lang === 'th' ? st.currentPose.th : st.currentPose.en;
+
         if (evalRes.isValid) {
             uiCtx.fillStyle = '#10B981';
-            uiCtx.fillText(`ท่าทางถูกต้อง! (${st.currentPose.th})`, uiCanvas.width / 2, boxY + 26);
+            uiCtx.fillText(t.poseValid(poseName), uiCanvas.width / 2, boxY + 26);
         } else if (inSetupGrace) {
             uiCtx.fillStyle = '#FBBF24';
-            uiCtx.fillText(`จัดท่าทาง: ${st.currentPose.th}`, uiCanvas.width / 2, boxY + 26);
+            uiCtx.fillText(t.poseSetup(poseName), uiCanvas.width / 2, boxY + 26);
         } else {
             uiCtx.fillStyle = '#EF4444';
-            uiCtx.fillText(`กรุณาปรับท่าให้ตรงตามภาพ!`, uiCanvas.width / 2, boxY + 26);
+            uiCtx.fillText(t.poseAdjust, uiCanvas.width / 2, boxY + 26);
         }
 
         const pctProgress = Math.min(1, st.poseElapsed / st.targetDuration);
         uiCtx.fillStyle = '#334155';
-        uiCtx.beginPath();
-        uiCtx.roundRect(boxX + 16, boxY + 40, boxW - 32, 14, 8);
-        uiCtx.fill();
-
-        uiCtx.fillStyle = evalRes.isValid ? '#10B981' : '#F59E0B';
-        uiCtx.beginPath();
-        uiCtx.roundRect(boxX + 16, boxY + 40, (boxW - 32) * pctProgress, 14, 8);
-        uiCtx.fill();
-        uiCtx.restore();
+        uiCtx.fillRect(boxX + 16, boxY + 40, boxW - 32, 12);
+        uiCtx.fillStyle = evalRes.isValid || inSetupGrace ? '#10B981' : '#EF4444';
+        uiCtx.fillRect(boxX + 16, boxY + 40, (boxW - 32) * pctProgress, 12);
     }
 
-    // =========================================================================
-    // GAME 2: "เอื้อมมือแตะจุด" (PROACTIVE BALANCE)
-    // =========================================================================
-    function spawnProactiveWave(lm) {
+    // --- GAME 2: PROACTIVE BALANCE ("เอื้อมมือแตะจุด") ---
+    function spawnProactiveWave(lSh, rSh, armRadius) {
         const cfg = GAME_CONFIG.proactive[STATE.currentStage];
-        const lShoulder = lm[11], rShoulder = lm[12];
-        const lWrist = lm[15], rWrist = lm[16];
+        const now = performance.now();
 
-        // Individual arm lengths (shoulder-to-wrist) for Left and Right quadrants
-        const leftArmLen = Math.max(0.11, getDistance(lShoulder, lWrist));
-        const rightArmLen = Math.max(0.11, getDistance(rShoulder, rWrist));
+        // Spawn target along the outer border arc of either Left or Right shoulder-centered quadrant
+        function randomQuadrantBorderPoint() {
+            const useLeft = Math.random() < 0.5;
+            const sh = useLeft ? lSh : rSh;
+            const sideSign = useLeft ? 1 : -1; // Mirrored MediaPipe X space: +X is screen-left, -X is screen-right
 
-        // Sample target point strictly on the outer border arc of either Left or Right shoulder quadrant
-        // Left Quadrant: centered at lShoulder, arching outward-left (+X in raw image) & upward (-Y)
-        // Right Quadrant: centered at rShoulder, arching outward-right (-X in raw image) & upward (-Y)
-        function sampleQuadrantBorderPoint(existingPts) {
-            for (let attempt = 0; attempt < 25; attempt++) {
-                const side = Math.random() < 0.5 ? 'left' : 'right';
-                const center = side === 'left' ? lShoulder : rShoulder;
-                const radius = (side === 'left' ? leftArmLen : rightArmLen) * cfg.reach;
+            // Theta from 10 deg (above shoulder horizontal) to 75 deg (upper quadrant border)
+            const theta = (10 + Math.random() * 65) * (Math.PI / 180);
+            const rawX = sh.x + sideSign * Math.cos(theta) * armRadius;
+            const rawY = sh.y - Math.sin(theta) * armRadius;
 
-                // Quadrant arc angle: 10 deg (near horizontal) to 75 deg (upper quadrant border, avoiding head center)
-                const deg = 10 + Math.random() * 65;
-                const rad = (deg * Math.PI) / 180;
-
-                const dirX = side === 'left' ? 1 : -1;
-                let normX = center.x + dirX * Math.cos(rad) * radius;
-                let normY = center.y - Math.sin(rad) * radius;
-
-                normX = Math.max(0.10, Math.min(0.90, normX));
-                normY = Math.max(0.14, Math.min(center.y, normY));
-
-                const tooClose = existingPts.some(p => getDistance(p, { x: normX, y: normY }) < 0.14);
-                if (!tooClose) return { normX, normY };
-            }
-            const fallbackSide = Math.random() < 0.5 ? lShoulder : rShoulder;
-            const fallbackDir = fallbackSide === lShoulder ? 1 : -1;
             return {
-                normX: Math.max(0.12, Math.min(0.88, fallbackSide.x + fallbackDir * 0.22)),
-                normY: Math.max(0.18, fallbackSide.y - 0.16)
+                normX: Math.min(0.92, Math.max(0.08, rawX)),
+                normY: Math.min(0.82, Math.max(0.14, rawY))
             };
         }
 
-        const newTargets = [];
-        // Always spawn exactly 1 Yellow valid target on the quadrant border
-        const yellowPos = sampleQuadrantBorderPoint([]);
-        newTargets.push({ ...yellowPos, type: 'yellow', createdAt: performance.now() });
-        STATE.totalOpportunities += 1;
+        STATE.proactive.targets = [];
 
-        // In "ยากมาก" (Very Hard), spawn up to 2 Red/Green distractors (max 3 dots total)
-        if (cfg.cognitiveLoad) {
-            const distractorCount = 1 + Math.floor(Math.random() * 2); // 1 or 2 distractors
-            const colors = ['red', 'green'];
-            for (let i = 0; i < distractorCount; i++) {
-                const pos = sampleQuadrantBorderPoint(newTargets.map(t => ({ x: t.normX, y: t.normY })));
-                const dColor = colors[Math.floor(Math.random() * colors.length)];
-                newTargets.push({ ...pos, type: dColor, createdAt: performance.now() });
+        if (!cfg.cognitiveLoad) {
+            const pt = randomQuadrantBorderPoint();
+            STATE.proactive.targets.push({ ...pt, color: 'yellow', createdAt: now });
+            STATE.totalOpportunities += 1;
+        } else {
+            // Very Hard: Up to 3 targets at once; at most 1 Yellow valid target + Red/Green distractors
+            const count = Math.floor(Math.random() * 3) + 1;
+            const yellowIdx = Math.floor(Math.random() * count);
+            const distractors = ['red', 'green'];
+
+            for (let i = 0; i < count; i++) {
+                let pt = randomQuadrantBorderPoint();
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    const tooClose = STATE.proactive.targets.some(t => Math.hypot(t.normX - pt.normX, t.normY - pt.normY) < 0.14);
+                    if (!tooClose) break;
+                    pt = randomQuadrantBorderPoint();
+                }
+                const color = (i === yellowIdx) ? 'yellow' : distractors[Math.floor(Math.random() * distractors.length)];
+                STATE.proactive.targets.push({ ...pt, color, createdAt: now });
             }
+            STATE.totalOpportunities += 1;
         }
-
-        STATE.proactive.targets = newTargets;
     }
 
-    function runProactiveGame(lm, dt) {
+    function runProactiveGame(lm, dt, now) {
         const cfg = GAME_CONFIG.proactive[STATE.currentStage];
         const lAnkle = lm[27], rAnkle = lm[28];
+        const lSh = lm[11], rSh = lm[12];
         const lWrist = lm[15], rWrist = lm[16];
 
-        // Foot movement detection (> 25% of baseline stance width)
+        // 1. Foot Stability Detection (>25% baseline ankle distance displacement)
         if (!STATE.proactive.initialAnkles) {
             STATE.proactive.initialAnkles = { l: { ...lAnkle }, r: { ...rAnkle } };
         } else {
             const baseDist = getDistance(STATE.proactive.initialAnkles.l, STATE.proactive.initialAnkles.r);
-            const currentMoveL = getDistance(lAnkle, STATE.proactive.initialAnkles.l);
-            const currentMoveR = getDistance(rAnkle, STATE.proactive.initialAnkles.r);
+            const moveL = getDistance(lAnkle, STATE.proactive.initialAnkles.l);
+            const moveR = getDistance(rAnkle, STATE.proactive.initialAnkles.r);
 
-            if ((currentMoveL > baseDist * 0.25 || currentMoveR > baseDist * 0.25) && baseDist > 0.04) {
+            if ((moveL > baseDist * 0.25 || moveR > baseDist * 0.25) && baseDist > 0.04) {
                 STATE.errors += 1;
                 triggerFeedback('error');
                 STATE.proactive.initialAnkles = { l: { ...lAnkle }, r: { ...rAnkle } };
-                STATE.proactive.targets = []; // Invalidate current reach wave
+                STATE.proactive.targets = [];
                 if (cfg.cognitiveLoad) STATE.proactive.cooldownTimer = 1.0;
                 updateHUD();
                 return;
             }
         }
 
-        // Handle 1-second recovery gap between waves in "ยากมาก" (Very Hard)
-        if (STATE.proactive.cooldownTimer > 0) {
-            STATE.proactive.cooldownTimer = Math.max(0, STATE.proactive.cooldownTimer - dt);
-            return;
-        }
+        // 2. Arm Length Calibration (lesser of Left vs Right arm length)
+        const leftArmLen = getDistance(lSh, lWrist);
+        const rightArmLen = getDistance(rSh, rWrist);
+        const minArmLen = Math.max(0.12, Math.min(leftArmLen, rightArmLen));
+        const reachRadius = minArmLen * STATE.proactive.reachDistFactor;
 
+        // Handle 1.0-second recovery cooldown gap between waves in Very Hard mode
         if (STATE.proactive.targets.length === 0) {
-            spawnProactiveWave(lm);
+            if (STATE.proactive.cooldownTimer > 0) {
+                STATE.proactive.cooldownTimer -= dt;
+                return;
+            }
+            spawnProactiveWave(lSh, rSh, reachRadius);
         }
 
-        const wrist1 = normToScreen(lWrist.x, lWrist.y);
-        const wrist2 = normToScreen(rWrist.x, rWrist.y);
-        const now = performance.now();
+        const wrist1 = { x: (1 - lWrist.x) * uiCanvas.width, y: lWrist.y * uiCanvas.height };
+        const wrist2 = { x: (1 - rWrist.x) * uiCanvas.width, y: rWrist.y * uiCanvas.height };
+
+        const colorMap = {
+            yellow: '#FBBF24',
+            red: '#EF4444',
+            green: '#10B981'
+        };
 
         let waveResolved = false;
 
-        for (let i = 0; i < STATE.proactive.targets.length; i++) {
+        for (let i = STATE.proactive.targets.length - 1; i >= 0; i--) {
             const dot = STATE.proactive.targets[i];
-            const targetPos = normToScreen(dot.normX, dot.normY);
+            const screenX = (1 - dot.normX) * uiCanvas.width;
+            const screenY = dot.normY * uiCanvas.height;
 
-            // Render Dot
-            uiCtx.save();
+            // Visual Cue in "ง่ายมาก": Green guiding arrow from closest hand to target
+            if (cfg.visualCue && dot.color === 'yellow') {
+                const d1 = Math.hypot(wrist1.x - screenX, wrist1.y - screenY);
+                const d2 = Math.hypot(wrist2.x - screenX, wrist2.y - screenY);
+                const closestWrist = d1 <= d2 ? wrist1 : wrist2;
+                drawArrow(uiCtx, closestWrist.x, closestWrist.y, screenX, screenY, '#10B981', 6);
+            }
+
+            // Draw Target Dot
             uiCtx.beginPath();
-            uiCtx.arc(targetPos.x, targetPos.y, 34, 0, 2 * Math.PI);
-            uiCtx.fillStyle = dot.type === 'yellow' ? '#FBBF24' : (dot.type === 'red' ? '#EF4444' : '#10B981');
+            uiCtx.arc(screenX, screenY, 32, 0, Math.PI * 2);
+            uiCtx.fillStyle = colorMap[dot.color];
             uiCtx.fill();
             uiCtx.lineWidth = 4;
             uiCtx.strokeStyle = '#FFFFFF';
             uiCtx.stroke();
-            uiCtx.restore();
 
-            // Visual Cue in "ง่ายมาก": Green arrow from closest hand to yellow target
-            if (cfg.visualCue && dot.type === 'yellow') {
-                const d1 = Math.hypot(wrist1.x - targetPos.x, wrist1.y - targetPos.y);
-                const d2 = Math.hypot(wrist2.x - targetPos.x, wrist2.y - targetPos.y);
-                const closerWrist = d1 <= d2 ? wrist1 : wrist2;
-                drawArrow(uiCtx, closerWrist.x, closerWrist.y, targetPos.x, targetPos.y, '#10B981');
-            }
-
-            // Check Touch Collision
-            const touched = Math.hypot(wrist1.x - targetPos.x, wrist1.y - targetPos.y) < 52 ||
-                            Math.hypot(wrist2.x - targetPos.x, wrist2.y - targetPos.y) < 52;
+            // Check Wrist Intersection
+            const touched = Math.hypot(wrist1.x - screenX, wrist1.y - screenY) < 48 ||
+                            Math.hypot(wrist2.x - screenX, wrist2.y - screenY) < 48;
 
             if (touched) {
-                if (dot.type === 'yellow') {
+                if (dot.color === 'yellow') {
                     STATE.score += 1;
                     triggerFeedback('success');
                 } else {
-                    // Touched Red or Green distractor in Very Hard mode -> deduct score & log error
-                    STATE.score -= 1;
+                    STATE.score = Math.max(0, STATE.score - 1);
                     STATE.errors += 1;
                     triggerFeedback('error');
                 }
                 waveResolved = true;
+                updateHUD();
                 break;
             }
         }
 
-        // Check Expiration
+        // Check Wave Lifespan Expiration
         if (!waveResolved && STATE.proactive.targets.length > 0) {
-            const elapsed = (now - STATE.proactive.targets[0].createdAt) / 1000;
-            if (elapsed > STATE.proactive.lifeSpan) {
+            const ageSec = (now - STATE.proactive.targets[0].createdAt) / 1000;
+            if (ageSec >= STATE.proactive.lifeSpan) {
                 STATE.errors += 1;
                 triggerFeedback('error');
                 waveResolved = true;
+                updateHUD();
             }
         }
 
         if (waveResolved) {
             STATE.proactive.targets = [];
+            // Add 1.0-second recovery gap before next set spawns in Very Hard mode
             if (cfg.cognitiveLoad) {
-                // 1.0-second recovery gap so user can bring arm back before next wave spawns
                 STATE.proactive.cooldownTimer = 1.0;
             }
-            updateHUD();
         }
     }
 
-    // =========================================================================
-    // GAME 3: "เก็บของจากฟ้า" (REACTIVE BALANCE)
-    // =========================================================================
+    // --- GAME 3: REACTIVE BALANCE ("เก็บของจากฟ้า") ---
     function runReactiveGame(lm, dt) {
         const cfg = GAME_CONFIG.reactive[STATE.currentStage];
-        const lShoulder = lm[11], rShoulder = lm[12];
-        const shoulderCenter = { x: (lShoulder.x + rShoulder.x) / 2, y: (lShoulder.y + rShoulder.y) / 2 };
+        const lSh = lm[11], rSh = lm[12];
+        const shoulderCenter = { x: (lSh.x + rSh.x) / 2, y: (lSh.y + rSh.y) / 2 };
 
-        // Position flat horizontal catcher bar above head center
-        const shoulderPos = normToScreen(shoulderCenter.x, shoulderCenter.y);
-        const barCenterX = shoulderPos.x;
-        const barTopY = Math.max(90, shoulderPos.y - 125);
-        const barWidth = 110; // Matches previous sphere diameter width
-        const barHeight = 26; // ~5 cm flat horizontal bar height
+        // Flat Horizontal Catcher Bar positioned above user's head
+        const barWidth = 100;
+        const barHeight = 26;
+        const barX = (1 - shoulderCenter.x) * uiCanvas.width;
+        const barY = Math.max(85, (shoulderCenter.y * uiCanvas.height) - 115);
 
-        // Render Flat Horizontal Catcher Bar
-        uiCtx.save();
-        uiCtx.fillStyle = '#38BDF8';
-        uiCtx.beginPath();
-        uiCtx.roundRect(barCenterX - barWidth / 2, barTopY, barWidth, barHeight, 8);
-        uiCtx.fill();
-        uiCtx.strokeStyle = '#FFFFFF';
-        uiCtx.lineWidth = 3;
-        uiCtx.stroke();
-        uiCtx.restore();
-
-        // Screen-height-normalized, time-based drop speed (3.5 seconds from top to bar at 100% speed)
-        const fallDistancePx = Math.max(250, barTopY);
-        const travelTimeSec = 3.5 / cfg.speed;
-        const speedPxPerSec = fallDistancePx / travelTimeSec;
+        // Screen-height-normalized, time-based drop speed: 3.5 seconds from top to catcher bar at 100% speed
+        const travelNormY = Math.max(0.25, barY / uiCanvas.height);
+        const baseSpeedNormPerSec = travelNormY / 3.5;
+        const currentSpeedNormPerSec = baseSpeedNormPerSec * STATE.reactive.speedFactor;
 
         // Spawn Falling Objects
         STATE.reactive.spawnTimer += dt;
-        const spawnInterval = cfg.cognitiveLoad ? 1.4 : 2.2;
-        const maxActive = cfg.cognitiveLoad ? 3 : 1;
-
-        if (STATE.reactive.spawnTimer >= spawnInterval && STATE.reactive.items.length < maxActive) {
+        const spawnInterval = cfg.cognitiveLoad ? 2.2 : 2.6;
+        if (STATE.reactive.spawnTimer >= spawnInterval) {
             STATE.reactive.spawnTimer = 0;
 
-            // Only 1 Yellow target allowed on screen at a time
-            const hasYellow = STATE.reactive.items.some(it => it.type === 'yellow');
-            let itemType = 'yellow';
+            if (!cfg.cognitiveLoad) {
+                STATE.reactive.items.push({
+                    normX: 0.14 + Math.random() * 0.72,
+                    normY: 0.02,
+                    type: 'yellow',
+                    speedNormPerSec: currentSpeedNormPerSec
+                });
+                STATE.totalOpportunities += 1;
+            } else {
+                const count = Math.floor(Math.random() * 3) + 1;
+                const yellowIdx = Math.floor(Math.random() * count);
+                const usedX = [];
 
-            if (cfg.cognitiveLoad) {
-                if (hasYellow) {
-                    itemType = 'red';
-                } else {
-                    itemType = Math.random() < 0.55 ? 'yellow' : 'red';
+                for (let i = 0; i < count; i++) {
+                    let nx = 0.12 + Math.random() * 0.76;
+                    for (let attempt = 0; attempt < 8; attempt++) {
+                        if (!usedX.some(x => Math.abs(x - nx) < 0.22)) break;
+                        nx = 0.12 + Math.random() * 0.76;
+                    }
+                    usedX.push(nx);
+
+                    STATE.reactive.items.push({
+                        normX: nx,
+                        normY: 0.02 - (i * 0.04),
+                        type: i === yellowIdx ? 'yellow' : 'red',
+                        speedNormPerSec: currentSpeedNormPerSec
+                    });
                 }
-            }
-
-            if (itemType === 'yellow') {
                 STATE.totalOpportunities += 1;
             }
-
-            STATE.reactive.items.push({
-                x: Math.random() * (uiCanvas.width - 100) + 50,
-                y: 60,
-                type: itemType
-            });
         }
 
-        // Update & Render Falling Objects
+        // Update and Render Falling Objects & Guiding Ray
         for (let i = STATE.reactive.items.length - 1; i >= 0; i--) {
             const item = STATE.reactive.items[i];
-            item.y += speedPxPerSec * dt;
+            item.normY += item.speedNormPerSec * dt;
 
-            // Visual Cue in "ง่ายมาก" (Very Easy): Wide green guiding ray/beam matching object width
+            const itemX = item.normX * uiCanvas.width;
+            const itemY = item.normY * uiCanvas.height;
+            const itemRadius = 20;
+
+            // Visual Cue in "ง่ายมาก": Wide, prominent green guiding ray matching object width
             if (cfg.visualCue && item.type === 'yellow') {
                 uiCtx.save();
-                const rayGrad = uiCtx.createLinearGradient(0, item.y, 0, barTopY);
-                rayGrad.addColorStop(0, 'rgba(16, 185, 129, 0.42)');
-                rayGrad.addColorStop(1, 'rgba(16, 185, 129, 0.14)');
+                const rayGrad = uiCtx.createLinearGradient(0, itemY, 0, barY + barHeight);
+                rayGrad.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
+                rayGrad.addColorStop(1, 'rgba(16, 185, 129, 0.12)');
                 uiCtx.fillStyle = rayGrad;
-                uiCtx.fillRect(item.x - 18, item.y, 36, Math.max(0, barTopY - item.y));
+                uiCtx.fillRect(itemX - itemRadius, itemY, itemRadius * 2, Math.max(0, (barY + barHeight) - itemY));
 
-                uiCtx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+                uiCtx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
                 uiCtx.lineWidth = 2;
-                uiCtx.beginPath();
-                uiCtx.moveTo(item.x - 18, item.y);
-                uiCtx.lineTo(item.x - 18, barTopY);
-                uiCtx.moveTo(item.x + 18, item.y);
-                uiCtx.lineTo(item.x + 18, barTopY);
-                uiCtx.stroke();
+                uiCtx.strokeRect(itemX - itemRadius, itemY, itemRadius * 2, Math.max(0, (barY + barHeight) - itemY));
                 uiCtx.restore();
             }
 
             // Draw Falling Sphere
-            uiCtx.save();
             uiCtx.beginPath();
-            uiCtx.arc(item.x, item.y, 18, 0, 2 * Math.PI);
+            uiCtx.arc(itemX, itemY, itemRadius, 0, Math.PI * 2);
             uiCtx.fillStyle = item.type === 'yellow' ? '#FBBF24' : '#EF4444';
             uiCtx.fill();
+            uiCtx.lineWidth = 3;
             uiCtx.strokeStyle = '#FFFFFF';
-            uiCtx.lineWidth = 2.5;
             uiCtx.stroke();
-            uiCtx.restore();
 
             // Check Collision with Flat Horizontal Catcher Bar
-            const hitBar = (item.y + 18 >= barTopY) && (item.y - 18 <= barTopY + barHeight) &&
-                           (item.x >= barCenterX - barWidth / 2 - 10) && (item.x <= barCenterX + barWidth / 2 + 10);
+            const hitX = itemX >= (barX - barWidth / 2 - 14) && itemX <= (barX + barWidth / 2 + 14);
+            const hitY = (itemY + itemRadius) >= barY && (itemY - itemRadius) <= (barY + barHeight);
 
-            if (hitBar) {
+            if (hitX && hitY) {
                 if (item.type === 'yellow') {
                     STATE.score += 1;
                     triggerFeedback('success');
                 } else {
-                    // Caught Red hazard in Very Hard mode -> deduct score & log error
-                    STATE.score -= 1;
+                    STATE.score = Math.max(0, STATE.score - 1);
                     STATE.errors += 1;
                     triggerFeedback('error');
                 }
                 STATE.reactive.items.splice(i, 1);
                 updateHUD();
-            } else if (item.y > barTopY + barHeight + 45) {
-                // Object fell past the catcher bar
+            } else if (itemY - itemRadius > uiCanvas.height) {
                 if (item.type === 'yellow') {
                     STATE.errors += 1;
                     triggerFeedback('error');
@@ -1609,6 +1702,17 @@
                 STATE.reactive.items.splice(i, 1);
             }
         }
+
+        // Render Flat Horizontal Catcher Bar
+        uiCtx.save();
+        uiCtx.fillStyle = '#38BDF8';
+        uiCtx.beginPath();
+        uiCtx.roundRect(barX - barWidth / 2, barY, barWidth, barHeight, 10);
+        uiCtx.fill();
+        uiCtx.strokeStyle = '#FFFFFF';
+        uiCtx.lineWidth = 3;
+        uiCtx.stroke();
+        uiCtx.restore();
     }
 </script>
 </body>
