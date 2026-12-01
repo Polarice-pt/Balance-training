@@ -230,6 +230,42 @@
             border-radius: 10px;
         }
 
+        /* Game 1 Bottom Hold Timer & Pose Status Bar (Anchored at bottom vacant screen area) */
+        #steady-bottom-bar {
+            position: absolute;
+            bottom: max(16px, env(safe-area-inset-bottom, 16px));
+            left: 16px;
+            right: 16px;
+            z-index: 6;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 12px 16px;
+            text-align: center;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+        }
+        #steady-status-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #FBBF24;
+        }
+        .steady-progress-track {
+            width: 100%;
+            height: 12px;
+            background: #334155;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        #steady-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #10B981;
+            transition: width 0.1s linear, background-color 0.2s ease;
+        }
+
         /* Screen Flash Visual Feedback Overlays */
         #feedback-overlay { 
             position: absolute; 
@@ -311,6 +347,14 @@
         <div class="pose-card next-card hidden" id="next-pose-card">
             <div class="pose-card-label" id="lbl-next-pose">ท่าถัดไป (3 วิ)</div>
             <canvas id="next-pose-canvas" width="130" height="160"></canvas>
+        </div>
+    </div>
+
+    <!-- Game 1 Bottom Hold Timer & Status Container -->
+    <div id="steady-bottom-bar" class="hidden">
+        <div id="steady-status-text">จัดท่าทาง...</div>
+        <div class="steady-progress-track">
+            <div id="steady-progress-fill"></div>
         </div>
     </div>
 
@@ -721,6 +765,7 @@
     const feedbackOverlay = document.getElementById('feedback-overlay');
     const poseCardsWrapper = document.getElementById('pose-cards-wrapper');
     const nextPoseCard = document.getElementById('next-pose-card');
+    const steadyBottomBar = document.getElementById('steady-bottom-bar');
     const positioningOverlay = document.getElementById('positioning-overlay');
 
     let cameraInstance = null;
@@ -895,6 +940,7 @@
 
         poseCardsWrapper.classList.add('hidden');
         nextPoseCard.classList.add('hidden');
+        steadyBottomBar.classList.add('hidden');
 
         // Show error counter in HUD only for Reactive Balance (Game 3)
         document.getElementById('hud-errors-item').classList.toggle('hidden', STATE.currentGame !== 'reactive');
@@ -915,6 +961,7 @@
 
             renderPoseCardCanvases(cfg.visualCue);
             poseCardsWrapper.classList.remove('hidden');
+            steadyBottomBar.classList.remove('hidden');
         } else if (STATE.currentGame === 'proactive') {
             const cfg = GAME_CONFIG.proactive[STATE.currentStage];
             STATE.proactive.targets = [];
@@ -968,6 +1015,7 @@
         positioningOverlay.classList.add('hidden');
         hud.classList.add('hidden');
         poseCardsWrapper.classList.add('hidden');
+        steadyBottomBar.classList.add('hidden');
         btnPause.classList.add('hidden');
         btnBack.classList.add('hidden');
         screenGameSelect.classList.remove('hidden');
@@ -1009,6 +1057,7 @@
 
         hud.classList.add('hidden');
         poseCardsWrapper.classList.add('hidden');
+        steadyBottomBar.classList.add('hidden');
         btnPause.classList.add('hidden');
         stopCamera();
         screenResult.classList.remove('hidden');
@@ -1331,9 +1380,19 @@
         const shoulderWidth = Math.max(0.05, getDistance(lSh, rSh));
         const torsoLen = Math.max(0.1, getDistance({ x: (lSh.x + rSh.x) / 2, y: (lSh.y + rSh.y) / 2 }, { x: (lHip.x + rHip.x) / 2, y: (lHip.y + rHip.y) / 2 }));
 
+        // True square pixel coordinates for accurate T-pose visual cues
+        const lShPx = toScreenPx(lSh);
+        const rShPx = toScreenPx(rSh);
+        const lElPx = toScreenPx(lEl);
+        const rElPx = toScreenPx(rEl);
+        const lWrPx = toScreenPx(lWr);
+        const rWrPx = toScreenPx(rWr);
+        const leftArmPx = Math.max(45, getDistance(lShPx, lElPx) + getDistance(lElPx, lWrPx));
+        const rightArmPx = Math.max(45, getDistance(rShPx, rElPx) + getDistance(rElPx, rWrPx));
+
         const limbs = {
-            leftArm: { valid: true, target: null, actual: { x: (1 - lWr.x) * uiCanvas.width, y: lWr.y * uiCanvas.height } },
-            rightArm: { valid: true, target: null, actual: { x: (1 - rWr.x) * uiCanvas.width, y: rWr.y * uiCanvas.height } },
+            leftArm: { valid: true, target: null, actual: lWrPx },
+            rightArm: { valid: true, target: null, actual: rWrPx },
             legs: { valid: true, target: null, actual: null }
         };
 
@@ -1342,7 +1401,10 @@
             const elbowAng = calculateAngle(lSh, lEl, lWr);
             const shoulderAng = calculateAngle(lHip, lSh, lEl);
             limbs.leftArm.valid = (elbowAng >= 150) && (Math.abs(shoulderAng - 90) <= 22);
-            limbs.leftArm.target = { x: (1 - (lSh.x + torsoLen * 0.85)) * uiCanvas.width, y: lSh.y * uiCanvas.height };
+            limbs.leftArm.target = {
+                x: Math.max(28, lShPx.x - leftArmPx),
+                y: lShPx.y
+            };
         } else if (pose.arms === 'hips') {
             const wristToHip = getDistance(lWr, lHip);
             limbs.leftArm.valid = wristToHip < shoulderWidth * 0.95;
@@ -1356,7 +1418,10 @@
             const elbowAng = calculateAngle(rSh, rEl, rWr);
             const shoulderAng = calculateAngle(rHip, rSh, rEl);
             limbs.rightArm.valid = (elbowAng >= 150) && (Math.abs(shoulderAng - 90) <= 22);
-            limbs.rightArm.target = { x: (1 - (rSh.x - torsoLen * 0.85)) * uiCanvas.width, y: rSh.y * uiCanvas.height };
+            limbs.rightArm.target = {
+                x: Math.min(uiCanvas.width - 28, rShPx.x + rightArmPx),
+                y: rShPx.y
+            };
         } else if (pose.arms === 'hips') {
             const wristToHip = getDistance(rWr, rHip);
             limbs.rightArm.valid = wristToHip < shoulderWidth * 0.95;
@@ -1475,36 +1540,26 @@
             });
         }
 
-        // Bottom Hold Progress & Pose Status Bar
-        const boxW = uiCanvas.width - 40;
-        const boxX = 20;
-        const boxY = uiCanvas.height - 84;
-        uiCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        uiCtx.beginPath();
-        uiCtx.roundRect(boxX, boxY, boxW, 64, 16);
-        uiCtx.fill();
-
-        uiCtx.font = 'bold 18px sans-serif';
-        uiCtx.textAlign = 'center';
+        // Update Bottom Hold Progress & Pose Status Container (anchored at bottom of mobile viewport)
+        const statusEl = document.getElementById('steady-status-text');
+        const fillEl = document.getElementById('steady-progress-fill');
         const t = I18N[STATE.lang];
         const poseName = STATE.lang === 'th' ? st.currentPose.th : st.currentPose.en;
 
         if (evalRes.isValid) {
-            uiCtx.fillStyle = '#10B981';
-            uiCtx.fillText(t.poseValid(poseName), uiCanvas.width / 2, boxY + 26);
+            statusEl.style.color = '#10B981';
+            statusEl.innerText = t.poseValid(poseName);
         } else if (inSetupGrace) {
-            uiCtx.fillStyle = '#FBBF24';
-            uiCtx.fillText(t.poseSetup(poseName), uiCanvas.width / 2, boxY + 26);
+            statusEl.style.color = '#FBBF24';
+            statusEl.innerText = t.poseSetup(poseName);
         } else {
-            uiCtx.fillStyle = '#EF4444';
-            uiCtx.fillText(t.poseAdjust, uiCanvas.width / 2, boxY + 26);
+            statusEl.style.color = '#EF4444';
+            statusEl.innerText = t.poseAdjust;
         }
 
-        const pctProgress = Math.min(1, st.poseElapsed / st.targetDuration);
-        uiCtx.fillStyle = '#334155';
-        uiCtx.fillRect(boxX + 16, boxY + 40, boxW - 32, 12);
-        uiCtx.fillStyle = evalRes.isValid || inSetupGrace ? '#10B981' : '#EF4444';
-        uiCtx.fillRect(boxX + 16, boxY + 40, (boxW - 32) * pctProgress, 12);
+        const pctProgress = Math.min(1, st.poseElapsed / st.targetDuration) * 100;
+        fillEl.style.width = `${pctProgress}%`;
+        fillEl.style.backgroundColor = (evalRes.isValid || inSetupGrace) ? '#10B981' : '#EF4444';
     }
 
     // --- GAME 2: PROACTIVE BALANCE ("เอื้อมมือแตะจุด") ---
