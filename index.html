@@ -13,7 +13,7 @@
         body, html { width: 100%; height: 100%; overflow: hidden; background-color: #111827; color: #fff; }
 
         /* Canvas & Video Styling */
-        #app-container { position: relative; width: 100vw; height: 100vh; background: #000; overflow: hidden; }
+        #app-container { position: relative; width: 100vw; height: 100vh; height: 100dvh; background: #000; overflow: hidden; }
         video { display: none; }
         
         /* Game Canvas (video background) is horizontally mirrored and preserves full wide-angle FOV */
@@ -83,8 +83,51 @@
         .btn-hard { background: #DC2626; box-shadow: 0 4px 14px rgba(220,38,38,0.4); }
         .btn-very-hard { background: #7C3AED; box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
 
+        /* Language Switcher Button (Top Right on First Screen) */
+        .lang-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 25;
+            padding: 10px 16px;
+            border-radius: 24px;
+            border: 2px solid rgba(56, 189, 248, 0.7);
+            background: rgba(15, 23, 42, 0.85);
+            color: #38BDF8;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            touch-action: manipulation;
+        }
+        .lang-btn:active { transform: scale(0.95); }
+
         /* Top Navigation Buttons */
-        .nav-btn { 
+        .nav-btn {
+            position: absolute;
+            top: 20px;
+            z-index: 25;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            background: rgba(15, 23, 42, 0.8);
+            color: #FFFFFF;
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+            touch-action: manipulation;
+        }
+        .nav-btn:active { transform: scale(0.94); }
+        #btn-back { left: 16px; }
+        #btn-pause { right: 16px; }
+
         /* In-Game Status HUD */
         #hud { 
             position: absolute; 
@@ -110,12 +153,12 @@
         #positioning-overlay {
             position: absolute;
             inset: 0;
-            z-index: 9;
+            z-index: 15;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            padding: 88px 24px 36px 24px;
+            padding: 84px 24px max(56px, env(safe-area-inset-bottom, 56px)) 24px;
             pointer-events: none;
         }
         .positioning-hint-box {
