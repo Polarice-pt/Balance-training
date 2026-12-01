@@ -85,47 +85,7 @@
 
         /* Top Navigation Buttons */
         .nav-btn { 
-            position: absolute; 
-            top: 20px; 
-            z-index: 20; 
-            width: 52px; 
-            height: 52px; 
-            border-radius: 50%; 
-            background: rgba(255,255,255,0.25); 
-            border: 2px solid rgba(255,255,255,0.8); 
-            color: #fff; 
-            font-size: 1.5rem; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            cursor: pointer; 
-            backdrop-filter: blur(6px); 
-            touch-action: manipulation;
-        }
-        #btn-back { left: 20px; }
-        #btn-pause { right: 20px; }
-
-        /* Language Switcher Button on Start Screen */
-        .lang-btn {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 25;
-            padding: 10px 16px;
-            border-radius: 24px;
-            background: rgba(30, 41, 59, 0.85);
-            border: 2px solid #38BDF8;
-            color: #F8FAFC;
-            font-size: 1rem;
-            font-weight: 800;
-            cursor: pointer;
-            backdrop-filter: blur(6px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-            touch-action: manipulation;
-        }
-        .lang-btn:active { transform: scale(0.95); }
-
-        /* HUD Overlay Bar */
+        /* In-Game Status HUD */
         #hud { 
             position: absolute; 
             top: 20px; 
@@ -145,6 +105,46 @@
         }
         .hud-item { display: flex; align-items: center; gap: 4px; }
         .hud-val { color: #FBBF24; }
+
+        /* Live Camera Positioning Overlay (Before Countdown) */
+        #positioning-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 9;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 88px 24px 36px 24px;
+            pointer-events: none;
+        }
+        .positioning-hint-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #38BDF8;
+            border-radius: 20px;
+            padding: 14px 20px;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+        }
+        .positioning-hint-box h3 {
+            color: #FBBF24;
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+        .positioning-hint-box p {
+            font-size: 0.98rem;
+            margin-bottom: 0;
+            color: #E2E8F0;
+        }
+        .positioning-controls {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
 
         /* Game 1 Target Posture Silhouette Cards */
         #pose-cards-wrapper {
@@ -185,25 +185,6 @@
         .pose-card canvas {
             background: rgba(30, 41, 59, 0.65);
             border-radius: 10px;
-        }
-
-        /* Cognitive Load Instruction Banner (Game 2 Very Hard Mode) */
-        #cognitive-banner {
-            position: absolute;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 6;
-            background: rgba(124, 58, 237, 0.9);
-            border: 2px solid #DDD6FE;
-            color: #FFF;
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-size: 1rem;
-            font-weight: 700;
-            white-space: nowrap;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            pointer-events: none;
         }
 
         /* Screen Flash Visual Feedback Overlays */
@@ -262,8 +243,20 @@
     <!-- In-Game Status HUD -->
     <div id="hud" class="hidden">
         <div class="hud-item"><span id="lbl-hud-score">คะแนน:</span> <span id="hud-score" class="hud-val">0</span></div>
-        <div class="hud-item"><span id="lbl-hud-errors">ผิดพลาด:</span> <span id="hud-errors" class="hud-val" style="color: #EF4444;">0</span></div>
+        <div class="hud-item" id="hud-errors-item"><span id="lbl-hud-errors">ผิดพลาด:</span> <span id="hud-errors" class="hud-val" style="color: #EF4444;">0</span></div>
         <div class="hud-item"><span id="lbl-hud-timer">เวลา:</span> <span id="hud-timer" class="hud-val">05:00</span></div>
+    </div>
+
+    <!-- Live Camera Positioning Overlay (Shown after turning on camera, before Start countdown) -->
+    <div id="positioning-overlay" class="hidden">
+        <div class="positioning-hint-box">
+            <h3 id="lbl-pos-title">จัดตำแหน่งร่างกายให้อยู่ในกรอบภาพ</h3>
+            <p id="lbl-pos-subtitle">ยืนให้เห็นศีรษะถึงข้อเท้าชัดเจน เมื่อพร้อมแล้วกดปุ่ม "เริ่ม"</p>
+        </div>
+        <div class="positioning-controls">
+            <div id="countdown-overlay" class="hidden">3</div>
+            <button id="btn-start-countdown" class="btn btn-easy" style="width: 220px; font-size: 1.35rem; box-shadow: 0 8px 25px rgba(5,150,105,0.65);" onclick="triggerCountdown()">เริ่ม</button>
+        </div>
     </div>
 
     <!-- Game 1 Target Silhouette Cards -->
@@ -277,9 +270,6 @@
             <canvas id="next-pose-canvas" width="130" height="160"></canvas>
         </div>
     </div>
-
-    <!-- Cognitive Load Prompt Banner (Game 2 Very Hard Mode) -->
-    <div id="cognitive-banner" class="hidden">แตะเฉพาะจุด "สีเหลือง" เท่านั้น!</div>
 
     <!-- Screen 1: Exercise Selection -->
     <div id="screen-game-select" class="screen">
@@ -306,11 +296,11 @@
     </div>
 
     <!-- Screen 3: Start / Countdown -->
+    <!-- Screen 3: Turn On Camera Prompt -->
     <div id="screen-start" class="screen hidden">
         <h2 id="start-game-name">พร้อมที่จะเริ่มการฝึก</h2>
         <p id="start-instructions">ตั้งสมาร์ทโฟนให้อยู่ในแนวตั้ง และยืนให้อยู่ในระยะที่มองเห็นเต็มตัว</p>
-        <button id="btn-start-countdown" class="btn btn-easy" style="width: 200px;" onclick="triggerCountdown()">เริ่ม</button>
-        <div id="countdown-overlay" class="hidden">3</div>
+        <button id="btn-turn-on-camera" class="btn btn-easy" style="width: 240px;" onclick="openCameraPreview()">เปิดกล้อง</button>
     </div>
 
     <!-- Screen 4: Pause Menu -->
@@ -328,7 +318,7 @@
         <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 24px; border-radius: 20px; margin: 20px 0; width: 100%; max-width: 340px;">
             <p style="margin-bottom: 12px; font-size: 1.2rem;"><span id="lbl-res-percent">คะแนนร้อยละ (Percentage Score):</span> <strong id="res-percent" style="color:#10B981; font-size: 2.2rem; display: block; margin-top: 4px;">0%</strong></p>
             <p id="res-detail" style="margin-bottom: 12px; font-size: 1rem; color: #D1D5DB;">0 / 300</p>
-            <p style="margin-bottom: 0; font-size: 1.2rem;"><span id="lbl-res-errors">จำนวนข้อผิดพลาด:</span> <strong id="res-errors" style="color:#EF4444; font-size: 1.8rem; display: block; margin-top: 4px;">0</strong></p>
+            <p id="res-errors-row" style="margin-bottom: 0; font-size: 1.2rem;"><span id="lbl-res-errors">จำนวนข้อผิดพลาด:</span> <strong id="res-errors" style="color:#EF4444; font-size: 1.8rem; display: block; margin-top: 4px;">0</strong></p>
         </div>
         <button class="btn" id="btn-home" onclick="exitToMain()">กลับหน้าหลัก</button>
     </div>
@@ -380,8 +370,10 @@
 
         // Game 2 State
         proactive: {
-            targets: [], // Array of { normX, normY, color: 'yellow'|'red'|'green', createdAt }
+            targets: [], // Array of { pxX, pxY, color: 'yellow'|'red'|'green', createdAt }
             initialAnkles: null,
+            calibratedArmPx: 0, // Peak anatomical arm length in true square pixels
+            footOutOfBounds: false,
             lifeSpan: 5,
             reachDistFactor: 1.0,
             cooldownTimer: 0 // 1.0-second recovery gap between waves in Very Hard mode
@@ -409,6 +401,9 @@
             normal: 'ปานกลาง',
             hard: 'ยาก',
             veryHard: 'ยากมาก',
+            turnOnCamBtn: 'เปิดกล้อง',
+            posTitle: 'จัดตำแหน่งร่างกายให้อยู่ในกรอบภาพ',
+            posSubtitle: 'ยืนให้เห็นศีรษะถึงข้อเท้าชัดเจน เมื่อพร้อมแล้วกดปุ่ม "เริ่ม"',
             startBtn: 'เริ่ม',
             goText: 'เริ่ม!',
             pauseTitle: 'หยุดเกมชั่วคราว',
@@ -423,7 +418,6 @@
             hudTimer: 'เวลา:',
             currentPose: 'ท่าทางปัจจุบัน',
             nextPose: 'ท่าถัดไป (3 วิ)',
-            cogBanner: 'แตะเฉพาะจุด "สีเหลือง" เท่านั้น!',
             orientTitle: 'กรุณาเปลี่ยนทิศทางการวางสมาร์ทโฟน',
             orientMsg: 'โปรดหมุนอุปกรณ์ให้อยู่ใน "แนวตั้ง" (Portrait) สำหรับการฝึกนี้',
             camErrTitle: 'ไม่สามารถเข้าถึงกล้องได้',
@@ -432,6 +426,7 @@
             poseValid: (name) => `ท่าทางถูกต้อง! (${name})`,
             poseSetup: (name) => `จัดท่าทาง: ${name}`,
             poseAdjust: 'กรุณาปรับท่าให้ตรงตามภาพ!',
+            footReturnMsg: 'กรุณาก้าวเท้ากลับสู่ตำแหน่งเริ่มต้น!',
             detailSteady: (v) => `เวลาทรงตัวที่ถูกต้อง: ${v} / 300 วินาที`,
             detailProactive: (s, t) => `แตะสำเร็จ: ${s} / ${t} เป้าหมาย`,
             detailReactive: (s, t) => `รับสำเร็จ: ${s} / ${t} ชิ้น`,
@@ -457,6 +452,9 @@
             normal: 'Normal',
             hard: 'Hard',
             veryHard: 'Very Hard',
+            turnOnCamBtn: 'Turn on camera',
+            posTitle: 'Align Yourself Within the Camera Frame',
+            posSubtitle: 'Ensure your full body from head to ankles is visible, then press "Start".',
             startBtn: 'Start',
             goText: 'GO!',
             pauseTitle: 'Game Paused',
@@ -471,7 +469,6 @@
             hudTimer: 'Time:',
             currentPose: 'Current Pose',
             nextPose: 'Next (3s)',
-            cogBanner: 'Touch ONLY "Yellow" targets!',
             orientTitle: 'Please Rotate Smartphone',
             orientMsg: 'Please hold your device in "Portrait" orientation for this exercise.',
             camErrTitle: 'Camera Access Denied',
@@ -480,6 +477,7 @@
             poseValid: (name) => `Good Posture! (${name})`,
             poseSetup: (name) => `Get Ready: ${name}`,
             poseAdjust: 'Adjust posture to match silhouette!',
+            footReturnMsg: 'Please return your feet to the starting position!',
             detailSteady: (v) => `Valid Hold Time: ${v} / 300 seconds`,
             detailProactive: (s, t) => `Targets Reached: ${s} / ${t} targets`,
             detailReactive: (s, t) => `Objects Caught: ${s} / ${t} items`,
@@ -514,6 +512,9 @@
         document.getElementById('btn-stage-normal').innerText = t.normal;
         document.getElementById('btn-stage-hard').innerText = t.hard;
         document.getElementById('btn-stage-very-hard').innerText = t.veryHard;
+        document.getElementById('btn-turn-on-camera').innerText = t.turnOnCamBtn;
+        document.getElementById('lbl-pos-title').innerText = t.posTitle;
+        document.getElementById('lbl-pos-subtitle').innerText = t.posSubtitle;
         document.getElementById('btn-start-countdown').innerText = t.startBtn;
         document.getElementById('lbl-pause-title').innerText = t.pauseTitle;
         document.getElementById('btn-resume').innerText = t.resumeBtn;
@@ -527,7 +528,6 @@
         document.getElementById('lbl-hud-timer').innerText = t.hudTimer;
         document.getElementById('lbl-current-pose').innerText = t.currentPose;
         document.getElementById('lbl-next-pose').innerText = t.nextPose;
-        document.getElementById('cognitive-banner').innerText = t.cogBanner;
         document.getElementById('lbl-orient-title').innerText = t.orientTitle;
         document.getElementById('orientation-msg').innerText = t.orientMsg;
         document.getElementById('lbl-cam-err-title').innerText = t.camErrTitle;
@@ -678,10 +678,11 @@
     const feedbackOverlay = document.getElementById('feedback-overlay');
     const poseCardsWrapper = document.getElementById('pose-cards-wrapper');
     const nextPoseCard = document.getElementById('next-pose-card');
-    const cognitiveBanner = document.getElementById('cognitive-banner');
+    const positioningOverlay = document.getElementById('positioning-overlay');
 
     let cameraInstance = null;
     let isCameraStarting = false;
+    let isCountdownRunning = false;
 
     // --- MEDIAPIPE POSE & CAMERA INITIALIZATION ---
     const pose = new Pose({
@@ -731,13 +732,27 @@
 
     window.addEventListener('load', () => {
         applyLanguage();
-        initCamera();
     });
+
+    function stopCamera() {
+        if (cameraInstance) {
+            try {
+                cameraInstance.stop();
+            } catch (e) {}
+            cameraInstance = null;
+        }
+        const stream = videoElement.srcObject;
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            videoElement.srcObject = null;
+        }
+        gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+        uiCtx.clearRect(0, 0, uiCanvas.width, uiCanvas.height);
+    }
 
     // --- NAVIGATION & FLOW CONTROL ---
     function selectGame(game) {
         unlockAudio();
-        initCamera();
         STATE.currentGame = game;
         screenGameSelect.classList.add('hidden');
         screenStageSelect.classList.remove('hidden');
@@ -753,8 +768,22 @@
         updateStartScreenText();
     }
 
+    async function openCameraPreview() {
+        unlockAudio();
+        screenStart.classList.add('hidden');
+        positioningOverlay.classList.remove('hidden');
+        document.getElementById('btn-start-countdown').classList.remove('hidden');
+        document.getElementById('countdown-overlay').classList.add('hidden');
+        await initCamera();
+    }
+
     btnBack.onclick = () => {
-        if (!screenStart.classList.contains('hidden')) {
+        if (isCountdownRunning) return;
+        if (!positioningOverlay.classList.contains('hidden')) {
+            positioningOverlay.classList.add('hidden');
+            stopCamera();
+            screenStart.classList.remove('hidden');
+        } else if (!screenStart.classList.contains('hidden')) {
             screenStart.classList.add('hidden');
             screenStageSelect.classList.remove('hidden');
         } else if (!screenStageSelect.classList.contains('hidden')) {
@@ -767,9 +796,11 @@
     };
 
     function triggerCountdown() {
+        if (isCountdownRunning) return;
+        isCountdownRunning = true;
         unlockAudio();
-        initCamera();
         document.getElementById('btn-start-countdown').classList.add('hidden');
+        btnBack.classList.add('hidden');
         const cd = document.getElementById('countdown-overlay');
         cd.classList.remove('hidden');
         let val = 3;
@@ -786,9 +817,9 @@
                 playSoundCue('countdown_go');
             } else {
                 clearInterval(timer);
+                isCountdownRunning = false;
                 cd.classList.add('hidden');
-                document.getElementById('btn-start-countdown').classList.remove('hidden');
-                screenStart.classList.add('hidden');
+                positioningOverlay.classList.add('hidden');
                 startGame();
             }
         }, 1000);
@@ -821,7 +852,9 @@
 
         poseCardsWrapper.classList.add('hidden');
         nextPoseCard.classList.add('hidden');
-        cognitiveBanner.classList.add('hidden');
+
+        // Show error counter in HUD only for Reactive Balance (Game 3)
+        document.getElementById('hud-errors-item').classList.toggle('hidden', STATE.currentGame !== 'reactive');
 
         if (STATE.currentGame === 'steady') {
             const cfg = GAME_CONFIG.steady[STATE.currentStage];
@@ -843,13 +876,11 @@
             const cfg = GAME_CONFIG.proactive[STATE.currentStage];
             STATE.proactive.targets = [];
             STATE.proactive.initialAnkles = null;
+            STATE.proactive.calibratedArmPx = 0;
+            STATE.proactive.footOutOfBounds = false;
             STATE.proactive.reachDistFactor = cfg.reach;
             STATE.proactive.lifeSpan = cfg.span;
             STATE.proactive.cooldownTimer = 0;
-            if (cfg.cognitiveLoad) {
-                cognitiveBanner.innerText = I18N[STATE.lang].cogBanner;
-                cognitiveBanner.classList.remove('hidden');
-            }
         } else if (STATE.currentGame === 'reactive') {
             const cfg = GAME_CONFIG.reactive[STATE.currentStage];
             STATE.reactive.items = [];
@@ -887,11 +918,13 @@
         clearInterval(STATE.timerInterval);
         STATE.isGameActive = false;
         STATE.isPaused = false;
+        isCountdownRunning = false;
+        stopCamera();
         screenPause.classList.add('hidden');
         screenResult.classList.add('hidden');
+        positioningOverlay.classList.add('hidden');
         hud.classList.add('hidden');
         poseCardsWrapper.classList.add('hidden');
-        cognitiveBanner.classList.add('hidden');
         btnPause.classList.add('hidden');
         btnBack.classList.add('hidden');
         screenGameSelect.classList.remove('hidden');
@@ -928,10 +961,13 @@
         document.getElementById('res-detail').innerText = detailStr;
         document.getElementById('res-errors').innerText = STATE.errors;
 
+        // Show error row in final summary only for Reactive Balance (Game 3)
+        document.getElementById('res-errors-row').classList.toggle('hidden', STATE.currentGame !== 'reactive');
+
         hud.classList.add('hidden');
         poseCardsWrapper.classList.add('hidden');
-        cognitiveBanner.classList.add('hidden');
         btnPause.classList.add('hidden');
+        stopCamera();
         screenResult.classList.remove('hidden');
     }
 
@@ -1357,6 +1393,7 @@
         const inSetupGrace = st.poseElapsed < 2.5;
 
         // Score & 1.0-Second Wobble Buffer Logic
+        // Score & 1.0-Second Wobble Buffer Logic (No error counter for Game 1)
         if (evalRes.isValid) {
             st.validSeconds += dt;
             st.breakDuration = 0;
@@ -1364,7 +1401,6 @@
         } else if (!inSetupGrace) {
             st.breakDuration += dt;
             if (st.breakDuration > 1.0 && !st.breakErrorCounted) {
-                STATE.errors += 1;
                 st.breakErrorCounted = true;
                 triggerFeedback('error');
             }
@@ -1431,31 +1467,42 @@
     }
 
     // --- GAME 2: PROACTIVE BALANCE ("เอื้อมมือแตะจุด") ---
-    function spawnProactiveWave(lSh, rSh, armRadius) {
+    function toScreenPx(lmPoint) {
+        return {
+            x: (1 - lmPoint.x) * uiCanvas.width,
+            y: lmPoint.y * uiCanvas.height
+        };
+    }
+
+    function spawnProactiveWave(lShPx, rShPx, armRadiusPx) {
         const cfg = GAME_CONFIG.proactive[STATE.currentStage];
         const now = performance.now();
 
-        // Spawn target along the outer border arc of either Left or Right shoulder-centered quadrant
-        function randomQuadrantBorderPoint() {
+        // Spawn target along the outer border arc of either Left or Right shoulder-centered quadrant in true square pixels
+        function randomQuadrantBorderPointPx() {
             const useLeft = Math.random() < 0.5;
-            const sh = useLeft ? lSh : rSh;
-            const sideSign = useLeft ? 1 : -1; // Mirrored MediaPipe X space: +X is screen-left, -X is screen-right
+            const sh = useLeft ? lShPx : rShPx;
+            const sideSign = useLeft ? -1 : 1; // Screen space: Left side is -X, Right side is +X
 
             // Theta from 10 deg (above shoulder horizontal) to 75 deg (upper quadrant border)
             const theta = (10 + Math.random() * 65) * (Math.PI / 180);
-            const rawX = sh.x + sideSign * Math.cos(theta) * armRadius;
-            const rawY = sh.y - Math.sin(theta) * armRadius;
+            const rawX = sh.x + sideSign * Math.cos(theta) * armRadiusPx;
+            const rawY = sh.y - Math.sin(theta) * armRadiusPx;
+
+            const marginX = 44;
+            const minY = 92;
+            const maxY = uiCanvas.height - 60;
 
             return {
-                normX: Math.min(0.92, Math.max(0.08, rawX)),
-                normY: Math.min(0.82, Math.max(0.14, rawY))
+                pxX: Math.min(uiCanvas.width - marginX, Math.max(marginX, rawX)),
+                pxY: Math.min(maxY, Math.max(minY, rawY))
             };
         }
 
         STATE.proactive.targets = [];
 
         if (!cfg.cognitiveLoad) {
-            const pt = randomQuadrantBorderPoint();
+            const pt = randomQuadrantBorderPointPx();
             STATE.proactive.targets.push({ ...pt, color: 'yellow', createdAt: now });
             STATE.totalOpportunities += 1;
         } else {
@@ -1465,11 +1512,11 @@
             const distractors = ['red', 'green'];
 
             for (let i = 0; i < count; i++) {
-                let pt = randomQuadrantBorderPoint();
-                for (let attempt = 0; attempt < 8; attempt++) {
-                    const tooClose = STATE.proactive.targets.some(t => Math.hypot(t.normX - pt.normX, t.normY - pt.normY) < 0.14);
+                let pt = randomQuadrantBorderPointPx();
+                for (let attempt = 0; attempt < 10; attempt++) {
+                    const tooClose = STATE.proactive.targets.some(t => Math.hypot(t.pxX - pt.pxX, t.pxY - pt.pxY) < 82);
                     if (!tooClose) break;
-                    pt = randomQuadrantBorderPoint();
+                    pt = randomQuadrantBorderPointPx();
                 }
                 const color = (i === yellowIdx) ? 'yellow' : distractors[Math.floor(Math.random() * distractors.length)];
                 STATE.proactive.targets.push({ ...pt, color, createdAt: now });
@@ -1480,46 +1527,73 @@
 
     function runProactiveGame(lm, dt, now) {
         const cfg = GAME_CONFIG.proactive[STATE.currentStage];
-        const lAnkle = lm[27], rAnkle = lm[28];
-        const lSh = lm[11], rSh = lm[12];
-        const lWrist = lm[15], rWrist = lm[16];
+        const lAnklePx = toScreenPx(lm[27]);
+        const rAnklePx = toScreenPx(lm[28]);
+        const lShPx = toScreenPx(lm[11]);
+        const rShPx = toScreenPx(lm[12]);
+        const lElPx = toScreenPx(lm[13]);
+        const rElPx = toScreenPx(lm[14]);
+        const lWristPx = toScreenPx(lm[15]);
+        const rWristPx = toScreenPx(lm[16]);
 
-        // 1. Foot Stability Detection (>25% baseline ankle distance displacement)
+        // 1. Foot Stability Gate: If user steps out (>25% baseline stance width), clear active target and wait until feet return
         if (!STATE.proactive.initialAnkles) {
-            STATE.proactive.initialAnkles = { l: { ...lAnkle }, r: { ...rAnkle } };
+            STATE.proactive.initialAnkles = { l: { ...lAnklePx }, r: { ...rAnklePx } };
         } else {
-            const baseDist = getDistance(STATE.proactive.initialAnkles.l, STATE.proactive.initialAnkles.r);
-            const moveL = getDistance(lAnkle, STATE.proactive.initialAnkles.l);
-            const moveR = getDistance(rAnkle, STATE.proactive.initialAnkles.r);
+            const baseDist = Math.max(30, getDistance(STATE.proactive.initialAnkles.l, STATE.proactive.initialAnkles.r));
+            const moveL = getDistance(lAnklePx, STATE.proactive.initialAnkles.l);
+            const moveR = getDistance(rAnklePx, STATE.proactive.initialAnkles.r);
+            const isOut = (moveL > baseDist * 0.25 || moveR > baseDist * 0.25);
 
-            if ((moveL > baseDist * 0.25 || moveR > baseDist * 0.25) && baseDist > 0.04) {
-                STATE.errors += 1;
-                triggerFeedback('error');
-                STATE.proactive.initialAnkles = { l: { ...lAnkle }, r: { ...rAnkle } };
-                STATE.proactive.targets = [];
-                if (cfg.cognitiveLoad) STATE.proactive.cooldownTimer = 1.0;
-                updateHUD();
+            if (isOut) {
+                if (!STATE.proactive.footOutOfBounds) {
+                    STATE.proactive.footOutOfBounds = true;
+                    STATE.proactive.targets = [];
+                    triggerFeedback('error');
+                }
+
+                // Draw warning banner prompting user to step back to starting position
+                const boxW = uiCanvas.width - 40;
+                const boxX = 20;
+                const boxY = uiCanvas.height - 96;
+                uiCtx.fillStyle = 'rgba(185, 28, 28, 0.92)';
+                uiCtx.beginPath();
+                uiCtx.roundRect(boxX, boxY, boxW, 64, 16);
+                uiCtx.fill();
+                uiCtx.strokeStyle = '#FCA5A5';
+                uiCtx.lineWidth = 2;
+                uiCtx.stroke();
+
+                uiCtx.fillStyle = '#FFFFFF';
+                uiCtx.font = 'bold 18px sans-serif';
+                uiCtx.textAlign = 'center';
+                uiCtx.fillText(I18N[STATE.lang].footReturnMsg, uiCanvas.width / 2, boxY + 38);
                 return;
+            } else if (STATE.proactive.footOutOfBounds) {
+                // Feet returned to starting position
+                STATE.proactive.footOutOfBounds = false;
+                if (cfg.cognitiveLoad) STATE.proactive.cooldownTimer = 0.6;
             }
         }
 
-        // 2. Arm Length Calibration (lesser of Left vs Right arm length)
-        const leftArmLen = getDistance(lSh, lWrist);
-        const rightArmLen = getDistance(rSh, rWrist);
-        const minArmLen = Math.max(0.12, Math.min(leftArmLen, rightArmLen));
-        const reachRadius = minArmLen * STATE.proactive.reachDistFactor;
+        // 2. True Pixel-Space Anatomical Arm Length Calibration (upper arm + forearm, peak locked against 2D foreshortening)
+        const leftAnatomicalPx = getDistance(lShPx, lElPx) + getDistance(lElPx, lWristPx);
+        const rightAnatomicalPx = getDistance(rShPx, rElPx) + getDistance(rElPx, rWristPx);
+        const currentMinArmPx = Math.min(leftAnatomicalPx, rightAnatomicalPx);
+        if (currentMinArmPx > STATE.proactive.calibratedArmPx) {
+            STATE.proactive.calibratedArmPx = currentMinArmPx;
+        }
+        const baseArmPx = Math.max(65, STATE.proactive.calibratedArmPx);
+        const reachRadiusPx = baseArmPx * STATE.proactive.reachDistFactor;
 
-        // Handle 1.0-second recovery cooldown gap between waves in Very Hard mode
+        // Handle recovery cooldown gap between waves in Very Hard mode
         if (STATE.proactive.targets.length === 0) {
             if (STATE.proactive.cooldownTimer > 0) {
                 STATE.proactive.cooldownTimer -= dt;
                 return;
             }
-            spawnProactiveWave(lSh, rSh, reachRadius);
+            spawnProactiveWave(lShPx, rShPx, reachRadiusPx);
         }
-
-        const wrist1 = { x: (1 - lWrist.x) * uiCanvas.width, y: lWrist.y * uiCanvas.height };
-        const wrist2 = { x: (1 - rWrist.x) * uiCanvas.width, y: rWrist.y * uiCanvas.height };
 
         const colorMap = {
             yellow: '#FBBF24',
@@ -1531,14 +1605,14 @@
 
         for (let i = STATE.proactive.targets.length - 1; i >= 0; i--) {
             const dot = STATE.proactive.targets[i];
-            const screenX = (1 - dot.normX) * uiCanvas.width;
-            const screenY = dot.normY * uiCanvas.height;
+            const screenX = dot.pxX;
+            const screenY = dot.pxY;
 
             // Visual Cue in "ง่ายมาก": Green guiding arrow from closest hand to target
             if (cfg.visualCue && dot.color === 'yellow') {
-                const d1 = Math.hypot(wrist1.x - screenX, wrist1.y - screenY);
-                const d2 = Math.hypot(wrist2.x - screenX, wrist2.y - screenY);
-                const closestWrist = d1 <= d2 ? wrist1 : wrist2;
+                const d1 = Math.hypot(lWristPx.x - screenX, lWristPx.y - screenY);
+                const d2 = Math.hypot(rWristPx.x - screenX, rWristPx.y - screenY);
+                const closestWrist = d1 <= d2 ? lWristPx : rWristPx;
                 drawArrow(uiCtx, closestWrist.x, closestWrist.y, screenX, screenY, '#10B981', 6);
             }
 
@@ -1552,8 +1626,8 @@
             uiCtx.stroke();
 
             // Check Wrist Intersection
-            const touched = Math.hypot(wrist1.x - screenX, wrist1.y - screenY) < 48 ||
-                            Math.hypot(wrist2.x - screenX, wrist2.y - screenY) < 48;
+            const touched = Math.hypot(lWristPx.x - screenX, lWristPx.y - screenY) < 48 ||
+                            Math.hypot(rWristPx.x - screenX, rWristPx.y - screenY) < 48;
 
             if (touched) {
                 if (dot.color === 'yellow') {
@@ -1561,7 +1635,6 @@
                     triggerFeedback('success');
                 } else {
                     STATE.score = Math.max(0, STATE.score - 1);
-                    STATE.errors += 1;
                     triggerFeedback('error');
                 }
                 waveResolved = true;
@@ -1574,7 +1647,6 @@
         if (!waveResolved && STATE.proactive.targets.length > 0) {
             const ageSec = (now - STATE.proactive.targets[0].createdAt) / 1000;
             if (ageSec >= STATE.proactive.lifeSpan) {
-                STATE.errors += 1;
                 triggerFeedback('error');
                 waveResolved = true;
                 updateHUD();
@@ -1583,7 +1655,6 @@
 
         if (waveResolved) {
             STATE.proactive.targets = [];
-            // Add 1.0-second recovery gap before next set spawns in Very Hard mode
             if (cfg.cognitiveLoad) {
                 STATE.proactive.cooldownTimer = 1.0;
             }
