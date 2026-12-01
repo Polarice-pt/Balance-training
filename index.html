@@ -1447,8 +1447,6 @@
                 st.breakErrorCounted = true;
                 triggerFeedback('error');
             }
-        } else {
-            st.validSeconds += dt;
         }
 
         updateHUD();
@@ -1620,13 +1618,14 @@
         }
 
         // 2. True Pixel-Space Anatomical Arm Length Calibration (upper arm + forearm, peak locked against 2D foreshortening)
+        // 2. True Pixel-Space Anatomical Arm Length Calibration (upper arm + forearm + 30% hand allowance)
         const leftAnatomicalPx = getDistance(lShPx, lElPx) + getDistance(lElPx, lWristPx);
         const rightAnatomicalPx = getDistance(rShPx, rElPx) + getDistance(rElPx, rWristPx);
         const currentMinArmPx = Math.min(leftAnatomicalPx, rightAnatomicalPx);
         if (currentMinArmPx > STATE.proactive.calibratedArmPx) {
             STATE.proactive.calibratedArmPx = currentMinArmPx;
         }
-        const baseArmPx = Math.max(65, STATE.proactive.calibratedArmPx);
+        const baseArmPx = Math.max(65, STATE.proactive.calibratedArmPx * 1.30);
         const reachRadiusPx = baseArmPx * STATE.proactive.reachDistFactor;
 
         // Handle recovery cooldown gap between waves in Very Hard mode
